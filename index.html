@@ -283,6 +283,29 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
  .reference-brand-name{font-size:18px}
 }
 </style>
+
+<style>
+/* Dedicated, app-like programme and application screens */
+body.view-open{overflow:hidden}
+#courses.programme-selection-screen{display:block!important;position:fixed;inset:0;z-index:45;width:100%;max-width:none;height:100dvh;overflow-y:auto;margin:0;padding:0 0 40px;border:0;border-radius:0;background:#f4f6fa;box-shadow:none}
+#courses .selection-screen-inner{width:min(1160px,100%);margin:0 auto;padding:0 20px 40px}
+#courses .selection-screen-top,#apply .application-screen-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(20px,calc((100% - 1120px)/2));margin:0 -20px 22px;background:#fff;border-bottom:1px solid #e4e9f0;box-shadow:0 4px 16px #07152e0b}
+#courses .selection-screen-top strong,#apply .application-screen-top strong{color:#071d3b;font-size:16px}
+.screen-back{border:1px solid #d5dce6;background:#fff;color:#17345d;padding:10px 15px;border-radius:3px;font-weight:700;cursor:pointer}
+#courses .programme-heading{margin-top:8px}
+#modal{z-index:70}
+#apply.application-screen{display:block!important;position:fixed;inset:0;z-index:90;width:100%;max-width:none;height:100dvh;overflow-y:auto;margin:0;padding:0;border:0;border-radius:0;background:#f4f6fa;box-shadow:none}
+#apply .application-screen-inner{width:min(900px,100%);margin:0 auto;padding:0 20px 50px}
+#apply .application-screen-top{margin:0 -20px 22px}
+#apply .application-screen-title{margin:0 0 5px;font-size:26px;color:#071d3b}
+#apply .application-screen-inner>.small{margin:0 0 14px}
+#apply .vu-wizard{margin-top:16px;box-shadow:0 5px 22px #0000000b}
+@media(max-width:600px){
+ #courses .selection-screen-top,#apply .application-screen-top{padding:12px 16px}
+ #courses .selection-screen-inner,#apply .application-screen-inner{padding-left:14px;padding-right:14px}
+ #apply .application-screen-title{font-size:22px}
+}
+</style>
 </head>
 <body>
 <header class="reference-header">
@@ -333,7 +356,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 <article><span>04</span><h3>Flexible course delivery</h3><p>In-person and online classes. Never compromise on your education.</p></article>
 </section>
 
-<section class="card programme-explorer" id="courses" style="display:none">
+<section class="card programme-explorer" id="courses" style="display:none"><div class="selection-screen-inner"><div class="selection-screen-top"><strong>Victoria University · Programme Explorer</strong><button type="button" class="screen-back" onclick="closeProgrammeExplorer()">← Back to home</button></div>
 <div class="programme-heading"><div><span class="vu-eyebrow dark">YOUR NEXT CHAPTER STARTS HERE</span><h2>Explore Victoria University Programmes</h2></div><span class="programme-count" id="programmeCount" aria-live="polite">Choose a study category</span></div>
 <p class="small">Start by choosing the type of study you are interested in. Then select an academic sector to see its available programmes.</p>
 <div id="categoryStage">
@@ -351,6 +374,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
   <p class="small">Select a programme to read its details and entry information. Confirm current requirements and fees with VU Admissions.</p>
   <input class="search" id="search" placeholder="Search within these programmes...">
   <div class="grid" id="courseGrid"></div>
+</div>
 </div>
 </section>
 <section class="vu-ai-section">
@@ -385,7 +409,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 
 <section class="card" id="apply" style="display:none">
 <h2>Application Assistance</h2>
-<p class="small">Selected programme: <b id="selectedCourse">No course selected yet</b></p><p class="small">📎 Your profile photo and academic documents will be sent with this application request.</p><div class="required-note"><b>Fields marked with *</b> are mandatory and must be completed before submitting.</div>
+<p class="small">Selected programme: <b id="selectedCourse">No course selected yet</b></p><p class="small">Complete the guided application steps below. Your selected programme will already be filled in.</p><div class="required-note"><b>Fields marked with *</b> are mandatory and must be completed before submitting.</div>
 <div class="application-progress" id="applicationProgress" aria-live="polite">
  <div class="application-progress-top"><span>Application completion</span><span id="applicationProgressText">0% complete</span></div>
  <div class="application-progress-track"><div class="application-progress-fill" id="applicationProgressFill"></div></div>
@@ -501,11 +525,21 @@ function imageForLevel(level){
 }
 function openExplorer(level='All'){
  explorer.style.display='block';
+ explorer.classList.add('programme-selection-screen');
+ document.body.classList.add('view-open');
  categoryStage.style.display=level==='All'?'block':'none';
  sectorStage.style.display='none';programmeStage.style.display='none';
  levelFilter=level;facultyFilter='All';
  if(level!=='All') showSectors();
- explorer.scrollIntoView({behavior:'smooth',block:'start'});
+ window.scrollTo(0,0);
+ history.replaceState({view:'programmes'},'',location.pathname+location.search+'#programmes');
+}
+function closeProgrammeExplorer(){
+ explorer.style.display='none';
+ explorer.classList.remove('programme-selection-screen');
+ document.body.classList.remove('view-open');
+ history.replaceState(null,'',location.pathname+location.search);
+ window.scrollTo(0,0);
 }
 document.querySelectorAll('.open-programme-explorer').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openExplorer('All');}));
 document.querySelectorAll('a[href="#courses"]:not(.open-programme-explorer):not([data-study-level])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openExplorer('All');}));
@@ -627,9 +661,24 @@ function startApplication(){
  document.getElementById('selectedCourse').textContent=current[1];
  setSessionsForCourse(current[2]);
  closeModal();
+ explorer.style.display='none';
  const application=document.getElementById('apply');
  application.style.display='block';
- application.scrollIntoView({behavior:'smooth',block:'start'});
+ application.classList.add('application-screen');
+ document.body.classList.add('view-open');
+ window.scrollTo(0,0);
+ history.replaceState({view:'application'},'',location.pathname+location.search+'#application');
+}
+function closeApplication(){
+ const application=document.getElementById('apply');
+ application.style.display='none';
+ application.classList.remove('application-screen');
+ document.body.classList.remove('view-open');
+ explorer.style.display='block';
+ explorer.classList.add('programme-selection-screen');
+ if(current) document.getElementById('modal').style.display='block';
+ history.replaceState({view:'programmes'},'',location.pathname+location.search+'#programmes');
+ window.scrollTo(0,0);
 }
 search.addEventListener('input',render);render();
 
