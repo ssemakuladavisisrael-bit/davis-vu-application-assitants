@@ -305,6 +305,42 @@ body.view-open{overflow:hidden}
  #courses .selection-screen-inner,#apply .application-screen-inner{padding-left:14px;padding-right:14px}
  #apply .application-screen-title{font-size:22px}
 }
+
+/* Continuous, scrollable programme page inspired by the official VU browsing experience */
+#modal{position:fixed;inset:0;z-index:70;overflow-y:auto;background:#fff;overscroll-behavior:contain}
+#modal .modalbox{width:100%;max-width:none;min-height:100vh;margin:0;padding:0 0 36px;background:#fff;border-radius:0}
+#modal .close{position:fixed;top:14px;right:18px;z-index:85;background:#fff;color:#13264a;border:1px solid #dce2ea;box-shadow:0 3px 14px #07152e20}
+#modal .detail-header{display:none}
+#modal #programmeDetails{width:100%}
+.official-detail-hero{position:relative;min-height:410px;display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(110deg,#071a37 0%,#123d70 60%,#235a83 100%);color:#fff}
+.official-detail-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 25%,#ffffff20,transparent 34%),linear-gradient(90deg,#06172ee8,#09274dbb 65%,#09274d66)}
+.official-detail-hero-overlay{position:absolute;inset:0;border-bottom:5px solid #d5ad5b}
+.official-detail-hero-copy{position:relative;z-index:1;width:min(1180px,100%);margin:0 auto;padding:76px 28px 58px}
+.official-detail-eyebrow,.official-section-kicker{display:block;color:#bd9650;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;line-height:1.6}
+.official-detail-hero h1{max-width:850px;margin:14px 0;font-family:Georgia,serif;font-size:clamp(34px,5.2vw,62px);line-height:1.08;color:#fff}
+.official-detail-hero-copy>p{color:#e1e9f3;font-size:14px}
+.official-detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.official-detail-actions button,.official-detail-cta button{border:0;background:#d8b76d;color:#13264a;padding:14px 24px;font-weight:800;cursor:pointer;border-radius:2px}
+.official-detail-actions a{display:inline-flex;align-items:center;padding:13px 22px;border:1px solid #ffffffa6;color:#fff;text-decoration:none;font-weight:700}
+.official-detail-content{width:min(1180px,100%);margin:0 auto;padding:0 28px}
+.official-detail-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:36px;padding:54px 0 38px;align-items:start}
+.official-detail-intro h2,.official-detail-section h2,.official-detail-cta h2{font-family:Georgia,serif;color:#11294d;font-size:clamp(26px,3vw,36px);line-height:1.2;margin:10px 0 15px}
+.official-detail-intro p,.official-detail-section p{color:#4c5b70;font-size:15px;line-height:1.85}
+.programme-facts{display:grid;grid-template-columns:1fr 1fr;background:#f3f6fa;border-top:3px solid #d3ad64;padding:8px 18px}
+.programme-facts>div{padding:15px 8px;border-bottom:1px solid #dce3ec}
+.programme-facts span,.programme-facts strong{display:block}.programme-facts span{color:#738096;font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}.programme-facts strong{color:#142b4e;font-size:14px;line-height:1.45}
+.official-detail-tabs{position:sticky;top:0;z-index:8;display:flex;gap:0;overflow-x:auto;white-space:nowrap;background:#fff;border-top:1px solid #e1e6ed;border-bottom:1px solid #dce3ec;box-shadow:0 5px 15px #07152e0b;margin:0 -28px;padding:0 28px;scrollbar-width:thin}
+.official-detail-tabs a{display:block;padding:18px 17px;color:#243b5a;text-decoration:none;font-size:13px;font-weight:700;border-bottom:3px solid transparent}
+.official-detail-tabs a:hover{color:#0b3d78;border-bottom-color:#d4ae62}
+.official-detail-section{padding:52px 0;border-bottom:1px solid #e5eaf0;scroll-margin-top:70px;max-width:920px}
+.official-detail-section h2{margin-bottom:18px}
+.official-detail-section ul{padding-left:22px;columns:2;column-gap:42px}
+.official-detail-section li{break-inside:avoid;color:#43536a;line-height:1.8;padding:3px 0;font-size:14px}
+.official-fee-lead,.official-fee-note{background:#f5f7fa;padding:14px 17px;border-left:3px solid #d4ae62}
+.official-detail-cta{margin:48px 0 26px;padding:42px;background:#0c2445;color:#fff}
+.official-detail-cta h2{color:#fff}.official-detail-cta p{color:#d8e1ed;line-height:1.7}.official-detail-cta a{display:inline-block;margin:14px 0 0 14px;color:#fff;font-weight:700}
+.official-assistance-disclosure{font-size:12px;line-height:1.7;color:#64748b;border-top:1px solid #e5eaf0;padding:20px 0 0}
+@media(max-width:700px){.official-detail-hero{min-height:360px}.official-detail-hero-copy{padding:65px 20px 38px}.official-detail-content{padding:0 20px}.official-detail-intro{grid-template-columns:1fr;gap:18px;padding:38px 0 25px}.official-detail-tabs{margin:0 -20px;padding:0 12px}.official-detail-tabs a{padding:15px 12px;font-size:12px}.official-detail-section{padding:38px 0}.official-detail-section ul{columns:1}.official-detail-cta{padding:28px 22px;margin-top:32px}.official-detail-cta a{margin-left:0;display:block}.programme-facts{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -616,25 +652,41 @@ const officialBase="https://victoriaug.live/programmes/";
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function listHtml(items){return items&&items.length?'<ul>'+items.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>':'<p>Contact VU Admissions for the current programme details.</p>';}
 function openCourse(i,p){
- current=p;const level=p[3]||'Undergraduate';const d=details[p[2]]||{};const info=programmeInfo[p[2]];
- const duration=d.duration|| (level==='Postgraduate'?'Usually around 2 years; confirm for this programme':level==='Academic Upgrading'?'Varies by programme':level==='Short Courses'?'Varies by course':'See official programme information');
- const about=info?.about||d.summary||'This programme appears in the Victoria University programme catalogue. A verified programme-specific description is not currently available in this assistant.';
- const requirements=d.requirements|| (level==='Postgraduate'?'A recognised relevant undergraduate qualification is generally required. Exact discipline, class, experience and other conditions vary; confirm with VU Admissions.':level==='Academic Upgrading'?'Entry qualifications depend on the specific certificate. Confirm the required prior education and subjects with VU Admissions.':level==='Short Courses'?'Entry requirements and schedules are course-specific. Confirm with the relevant VU centre.':'See the general undergraduate requirements below and confirm any additional programme-specific conditions.');
- const fees=info?.fees||null;
- let sections='<div class="detail-grid">';
- sections+='<section class="detail-section"><h3>About this programme</h3><p>'+escapeHtml(about)+'</p><p><b>Duration:</b> '+escapeHtml(duration)+'</p></section>';
- sections+='<section class="detail-section"><h3>What you will study</h3>'+listHtml(info?.study)+'</section>';
- sections+='<section class="detail-section"><h3>What you can achieve</h3>'+listHtml(info?.outcomes)+'</section>';
- sections+='<section class="detail-section"><h3>Entry requirements</h3><p>'+escapeHtml(requirements)+'</p>'+(level==='Undergraduate'?'<p><b>General VU direct-entry guidance:</b> UACE with at least 2 principal passes plus UCE with 5 credits including English. Diploma programmes have separate UACE / UCE pathways. Health Sciences and Law have additional subject requirements. Mature-age entry is available under VU conditions.</p>':'')+'</section>';
- sections+='<section class="detail-section"><h3>Fee structure</h3>';
- if(fees){sections+='<ul>'+fees.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul><p><b>Application fee:</b> '+escapeHtml(info.application)+'</p><p class="fee-note">Indicative published 2026 figures. Fees may change and may exclude other charges. Confirm the current official fee structure with VU Admissions before making payment.</p>';}
- else{sections+='<p>Course-specific tuition figures are not verified in this assistant. Please request the current official fee structure from VU Admissions before making payment.</p>';}
- sections+='</section><section class="detail-section"><h3>Study options & intake</h3><p><b>Intakes:</b> March, July and October (confirm programme availability).</p><p><b>Modes:</b> Day, Evening, Weekend and Online via VClass where offered. Availability varies by programme.</p><p><b>Application:</b> Submit your details and supporting documents through the application assistance form.</p></section></div>';
- const officialLink=info?.slug?'<a class="official-link" href="'+officialBase+info.slug+'" target="_blank" rel="noopener">View Victoria University official programme page ↗</a>':'<a class="official-link" href="https://victoriaug.live/programmes/under-graduate" target="_blank" rel="noopener">Check the official VU programme listing ↗</a>';
+ current=p;
+ const level=p[3]||'Undergraduate';
+ const d=details[p[2]]||{};
+ const info=programmeInfo[p[2]]||{};
+ const officialUrl=info.slug?'https://victoriaug.live/programmes/'+encodeURIComponent(info.slug):'https://vu.ac.ug/programmes/under-graduate';
+ const duration=d.duration||'Confirm the current duration with VU Admissions';
+ const about=info.about||d.summary||'A programme-specific description is not currently available in this application assistant. Please consult the official Victoria University programme page for the latest description.';
+ const requirements=d.requirements||'Entry requirements depend on the programme and applicant pathway. Contact Victoria University Admissions to confirm the current direct-entry, diploma-entry, mature-age or international requirements before applying.';
+ const quickFacts='<div class="programme-facts"><div><span>Credential</span><strong>'+escapeHtml(level==='Undergraduate'?'Bachelor’s / Diploma programme':level)+'</strong></div><div><span>Duration</span><strong>'+escapeHtml(duration)+'</strong></div><div><span>Study options</span><strong>Confirm available modes</strong></div><div><span>Language</span><strong>English (confirm programme details)</strong></div></div>';
+ const section=(id,title,body)=>'<section class="official-detail-section" id="'+id+'"><div class="official-section-kicker">VICTORIA UNIVERSITY · '+escapeHtml(p[2])+'</div><h2>'+title+'</h2>'+body+'</section>';
+ const study=listHtml(info.study);
+ const outcomes=listHtml(info.outcomes);
+ let fees='<p>Programme-specific tuition figures are not verified for this listing. Request the current official fee structure from Victoria University before making payment.</p>';
+ if(info.fees&&info.fees.length){
+   fees='<p class="official-fee-lead">Indicative fee information currently listed for guidance only. Confirm the exact amount and payment schedule with VU Admissions.</p><ul>'+info.fees.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>';
+   if(info.application)fees+='<p><b>Application fee:</b> '+escapeHtml(info.application)+'</p>';
+ }
+ const body=
+  '<div class="official-detail-hero"><div class="official-detail-hero-overlay"></div><div class="official-detail-hero-copy"><span class="official-detail-eyebrow">'+escapeHtml(p[0])+'</span><h1>'+escapeHtml(p[1])+'</h1><p>Programme code · '+escapeHtml(p[2])+' &nbsp; | &nbsp; '+escapeHtml(level)+'</p><div class="official-detail-actions"><button type="button" onclick="startApplication()">Apply Now</button><a href="#detail-overview">Learn More ↓</a></div></div></div>'+
+  '<div class="official-detail-content"><div class="official-detail-intro"><div><span class="official-section-kicker">STUDY AT VICTORIA UNIVERSITY</span><h2>'+escapeHtml(p[1])+'</h2><p>'+escapeHtml(about)+'</p></div>'+quickFacts+'</div>'+
+  '<nav class="official-detail-tabs" aria-label="Programme information"><a href="#detail-overview">Overview</a><a href="#detail-admission">Admission Requirements</a><a href="#detail-learning">What You Will Learn</a><a href="#detail-careers">Career Opportunities</a><a href="#detail-fees">Tuition and Fees</a></nav>'+
+  section('detail-overview','About This Programme','<p>'+escapeHtml(about)+'</p><p>Programme information is provided as a guide. For the latest approved curriculum, delivery arrangements and intake availability, check directly with Victoria University.</p>')+
+  section('detail-admission','Admission Requirements','<p>'+escapeHtml(requirements)+'</p><p>Admission is assessed by Victoria University. Applicants with international qualifications may need the relevant equivalency documentation. Confirm the exact documents and subject requirements with Admissions.</p>')+
+  section('detail-learning','What You Will Learn',study)+
+  section('detail-careers','Career Opportunities',outcomes)+
+  section('detail-fees','Tuition and Fees',fees+'<p class="official-fee-note">Fees can change and may exclude other charges. Do not make payment based only on indicative figures shown here. Obtain the current official fee structure from VU.</p>')+
+  '<section class="official-detail-cta"><span class="official-section-kicker">YOUR NEXT STEP</span><h2>Ready to begin your journey?</h2><p>Get assistance with your programme choice and application.</p><button type="button" onclick="startApplication()">Apply Now</button> <a href="'+officialUrl+'" target="_blank" rel="noopener">View official programme information ↗</a></section>'+
+  '<p class="official-assistance-disclosure">This page is part of an independent application assistance service operated by Davis Ssemakula. It is not the official Victoria University website. Programme availability, admission decisions and payable fees are determined by Victoria University.</p></div>';
  document.getElementById('modalTitle').textContent=p[1];
  document.getElementById('modalFaculty').textContent=p[0]+' • '+p[2]+' • '+level;
- document.getElementById('programmeDetails').innerHTML='<p class="detail-intro">Programme information for guidance. Where a full module list or course-specific fee has not been verified, this page says so rather than guessing.</p>'+sections+officialLink+'<p class="fee-note">Final admission decisions, programme availability, entry assessment and payable fees are determined by Victoria University.</p>';
+ document.getElementById('programmeDetails').innerHTML=body;
  document.getElementById('modal').style.display='block';
+ document.body.classList.add('view-open');
+ document.getElementById('modal').scrollTop=0;
+ history.replaceState({view:'programme-detail',code:p[2]},'',location.pathname+location.search+'#programme-'+encodeURIComponent(p[2]));
 }
 function closeModal(){document.getElementById('modal').style.display='none'}
 const sessionAvailability={
