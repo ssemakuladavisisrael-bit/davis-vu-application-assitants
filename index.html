@@ -391,7 +391,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
  <div class="application-progress-track"><div class="application-progress-fill" id="applicationProgressFill"></div></div>
  <div class="application-stages"><div class="application-stage active" data-stage="0">1. Student Photo</div><div class="application-stage" data-stage="1">2. Basic Information</div><div class="application-stage" data-stage="2">3. Bio Data</div><div class="application-stage" data-stage="3">4. Education</div><div class="application-stage" data-stage="4">5. Documents</div></div>
 </div>
-<div class="file-guidance"><b>Before uploading:</b> Use clear scans or photos. Each file must be 25 MB or smaller. You can attach up to 7 academic documents and up to 2 passport photographs.</div>
+<div class="file-guidance"><b>Document submission:</b> Select your documents here so the application checklist can be completed. To keep submissions working on the free Formspree tier, this form sends your details first; after successful submission, use the WhatsApp button to send the actual files to Davis with your application reference. Each file must be 25 MB or smaller. You can attach up to 7 academic documents and up to 2 passport photographs.</div>
 <form action="https://formspree.io/f/mnpnroej" method="POST" enctype="multipart/form-data" id="applicationForm">
 <input type="hidden" name="assisted_by" value="Davis Ssemakula">
 <input type="hidden" name="service" value="Victoria University application assistance">\n<input type="hidden" name="application_reference" id="applicationReferenceField" value="">
@@ -663,10 +663,30 @@ applicationForm.addEventListener('submit',async e=>{
  document.getElementById('applicationReferenceField').value=ref;
  button.disabled=true;button.textContent='Sending application request...';
  try{
-  const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
+  // Formspree Free accepts text submissions but does not include file storage.
+  // Send the applicant details and filenames first; the success screen then
+  // provides a WhatsApp hand-off for the actual documents.
+  const payload=new FormData(form);
+  const fileNames=[];
+  for(const input of allFiles){
+   for(const file of input.files) fileNames.push(input.name+': '+file.name);
+   payload.delete(input.name);
+  }
+  payload.append('document_filenames',fileNames.join(' | ')||'Documents to be confirmed on WhatsApp');
+  payload.append('documents_delivery','Applicant instructed to send actual documents to Davis on WhatsApp after form submission.');
+  const response=await fetch(form.action,{method:'POST',body:payload,headers:{Accept:'application/json'}});
   if(response.ok){
+   const applicantName=form.querySelector('[name="full_name"]').value.trim();
+   const message='Hello Davis, I have submitted my VU application assistance request. Reference: '+ref+'. Applicant: '+applicantName+'. I am sending my supporting documents now.';
+   const wa='https://wa.me/256731046756?text='+encodeURIComponent(message);
    document.getElementById('successReference').textContent='Reference: '+ref;
-   document.getElementById('success').style.display='block';
+   const success=document.getElementById('success');
+   success.querySelectorAll('.document-followup').forEach(el=>el.remove());
+   const followup=document.createElement('div');
+   followup.className='document-followup';
+   followup.innerHTML='<p><b>Next step: send your actual supporting documents.</b> Your details were submitted successfully. Formspree has received the application information; the files themselves have not been uploaded through this form.</p><a class="whatsapp" style="display:inline-block;padding:12px 16px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:8px" target="_blank" rel="noopener" href="'+wa+'">Send documents to Davis on WhatsApp ↗</a>';
+   success.appendChild(followup);
+   success.style.display='block';
    form.reset();document.getElementById('programme').value='';
    document.getElementById('selectedCourse').textContent='No course selected yet';
    setSessionsForCourse('');
@@ -675,10 +695,16 @@ applicationForm.addEventListener('submit',async e=>{
    document.querySelectorAll('.application-stage').forEach((el,i)=>{el.classList.toggle('active',i===0);el.classList.remove('done');});
    document.getElementById('success').scrollIntoView({behavior:'smooth',block:'center'});
   }else{
-   alert('There was a problem sending the application. Your information has not been confirmed as submitted. Please try again.');
+   let detail='';
+   try{const body=await response.json();detail=body.errors?.map(x=>x.message).filter(Boolean).join('; ')||body.error||body.message||'';}catch(_){}
+   const message=response.status===429?'The form has reached its submission rate limit. Please wait a minute and try again.':response.status===413?'The request is too large. Please reduce the size of the information submitted.':'The application was not accepted (HTTP '+response.status+'). '+(detail||'Please try again or contact Davis on WhatsApp.');
+   alert(message);
   }
- }catch(err){alert('Please check your internet connection and try again.')}
- finally{button.disabled=false;button.textContent='Submit Application Request';}
+ }catch(err){
+  alert('The request could not reach the application service. Check your internet connection and try again. No success confirmation has been issued.');
+ }finally{
+  button.disabled=false;button.textContent='Submit Application Request';
+ }
 });
 </script>
 
