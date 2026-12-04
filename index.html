@@ -774,7 +774,8 @@ applicationForm.addEventListener('submit',async e=>{
  const wizard=document.createElement('div');
  wizard.className='vu-wizard';
  wizard.innerHTML='<div class="vu-wizard-head"><div><h3>Online Application</h3><p>Complete each section in order. Your progress is shown below.</p></div><div class="vu-wizard-count" id="vuWizardCount">Step 1 of 5</div></div><div class="vu-wizard-track" id="vuWizardTrack"></div><div id="vuWizardPanels"></div>';
- if(progress) progress.insertAdjacentElement('afterend',wizard); else form.insertBefore(wizard,form.firstChild);
+ // Keep the wizard inside the form so moved inputs and the submit button remain associated with it.
+ form.insertBefore(wizard,form.firstChild);
  const track=wizard.querySelector('#vuWizardTrack'),panels=wizard.querySelector('#vuWizardPanels');
  labels.forEach((name,i)=>{
   const b=document.createElement('button');b.type='button';b.className='vu-wizard-step'+(i===0?' active':'');b.innerHTML='<span>'+(i+1)+'</span>'+name;b.addEventListener('click',()=>{if(i<currentStep)showStep(i);});track.appendChild(b);
