@@ -759,6 +759,9 @@ applicationForm.addEventListener('submit',async e=>{
  const form=document.getElementById('applicationForm');
  if(!form || form.dataset.wizardReady==='true') return;
  form.dataset.wizardReady='true';
+ // Keep a record of native required fields. Only fields in the visible wizard
+ // panel remain required, because earlier panels have already been validated.
+ const originallyRequired=[...form.querySelectorAll('[required]')];
  const progress=form.closest('#apply').querySelector('.application-progress');
  const labels=['Student Photo','Basic Information','Bio Data','Education','Documents'];
  const descriptions=[
@@ -821,6 +824,11 @@ applicationForm.addEventListener('submit',async e=>{
  function showStep(index){
   if(index<0||index>4)return;
   currentStep=index;
+  // Hidden steps must not participate in the browser's native submit validation.
+  // Each step is validated before the applicant is allowed to continue.
+  originallyRequired.forEach(field=>{
+   field.required=panels.children[index].contains(field);
+  });
   [...panels.children].forEach((p,i)=>p.classList.toggle('active',i===index));
   [...track.children].forEach((b,i)=>{b.classList.toggle('active',i===index);b.classList.toggle('done',i<index);});
   [...panels.children].forEach((p,i)=>{const buttons=p.querySelectorAll('.vu-wizard-controls button');buttons[0].disabled=i===0;});
