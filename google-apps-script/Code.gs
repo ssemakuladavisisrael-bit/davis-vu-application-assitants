@@ -13,6 +13,7 @@
  * Applicant data is personal information. Restrict access to the Sheet and script project.
  */
 
+const VU_SPREADSHEET_ID = '1Megjt_UaVqwMkSSqxckgGTMv2f_VS3kbLgMwGaU9Ero';
 const VU_SHEET_NAME = 'Applicants';
 const VU_HEADERS = [
   'Reference', 'Submitted At', 'Status', 'Surname', 'Given Name',
@@ -22,7 +23,7 @@ const VU_HEADERS = [
 ];
 
 function setupVUWorkspace() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(VU_SPREADSHEET_ID);
   if (!ss) throw new Error('Open this script from the dedicated VU Google Sheet.');
   let sheet = ss.getSheetByName(VU_SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(VU_SHEET_NAME);
@@ -58,7 +59,7 @@ function doPost(e) {
     const p = (e && e.parameter) ? e.parameter : {};
     const action = String(p.action || 'submit');
     if (action !== 'submit') return json_({ ok: false, error: 'Unsupported action' });
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = SpreadsheetApp.openById(VU_SPREADSHEET_ID);
     if (!ss) throw new Error('Workspace spreadsheet is not configured.');
     let sheet = ss.getSheetByName(VU_SHEET_NAME);
     if (!sheet) {
@@ -86,7 +87,7 @@ function doPost(e) {
 
 function getDashboard(token) {
   requireAdmin_(token);
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(VU_SHEET_NAME);
+  const sheet = SpreadsheetApp.openById(VU_SPREADSHEET_ID).getSheetByName(VU_SHEET_NAME);
   if (!sheet || sheet.getLastRow() < 2) return { total: 0, newCount: 0, contacted: 0, inProgress: 0, applicants: [] };
   const values = sheet.getDataRange().getValues();
   const headers = values.shift();
@@ -108,7 +109,7 @@ function updateApplicant(token, rowNumber, status, notes) {
   requireAdmin_(token);
   const allowed = ['New', 'Contacted', 'In progress', 'Documents pending', 'Admitted', 'Not proceeding'];
   if (allowed.indexOf(String(status)) === -1) throw new Error('Invalid status.');
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(VU_SHEET_NAME);
+  const sheet = SpreadsheetApp.openById(VU_SPREADSHEET_ID).getSheetByName(VU_SHEET_NAME);
   const row = Number(rowNumber);
   if (!sheet || !Number.isInteger(row) || row < 2 || row > sheet.getLastRow()) throw new Error('Applicant record not found.');
   sheet.getRange(row, 3).setValue(status);
