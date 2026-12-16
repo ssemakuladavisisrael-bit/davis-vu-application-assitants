@@ -92,7 +92,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:24px;text-align:
 <div class="layout">
 <section class="panel" id="application">
 <h2>Student application enquiry</h2><p class="sub">Complete the details below to register your interest in studying at Victoria University. Davis will receive your enquiry and contact you.</p>
-<form id="applicationForm" action="https://formspree.io/f/mnpnroej" method="POST">
+<form id="applicationForm" action="https://formspree.io/f/mnpnroej" method="POST" enctype="multipart/form-data">
 <input type="hidden" name="_subject" value="New Victoria University Student Application Enquiry">
 <input type="hidden" name="service" value="Victoria University student recruitment and application assistance - Davis Israel">
 <div class="section-title field full">01 · Applicant information</div>
@@ -113,6 +113,11 @@ footer{border-top:1px solid var(--line);background:#fff;padding:24px;text-align:
 <label><input type="checkbox" name="preferred_sessions[]" value="Weekend"> Weekend</label>
 <label><input type="checkbox" name="preferred_sessions[]" value="In-service"> In-service</label>
 </div><div class="hint">Study arrangements vary by programme and must be confirmed.</div></div>
+<div class="section-title field full">03 · Supporting documents</div>
+<div class="field full"><label for="academic_documents">Academic documents (optional)</label><input id="academic_documents" name="academic_documents" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple><div class="hint">Upload your UCE / UACE results, transcripts, certificates or diploma. PDF, JPG or PNG only. You may select more than one file.</div></div>
+<div class="field"><label for="identity_document">National ID or passport (optional)</label><input id="identity_document" name="identity_document" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="hint">Upload only if available and relevant to your application.</div></div>
+<div class="field"><label for="passport_photo">Passport-size photograph (optional)</label><input id="passport_photo" name="passport_photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><div class="hint">JPG or PNG image.</div></div>
+<div class="field full"><p class="fine">You can submit your enquiry first and provide missing documents later. Maximum 5 files per submission, 25 MB per file. Your uploaded files are stored by Formspree and provided as download links; they are not sent as email attachments.</p></div>
 <div class="field full"><label for="message">Anything else we should know? (optional)</label><textarea id="message" name="additional_information" placeholder="Tell us about your goals or any application support you need."></textarea></div>
 <div class="field full"><label class="checks"><input type="checkbox" name="consent_to_contact" value="Yes" required> I agree that Davis Israel may use these details to contact me about my study enquiry and application assistance. *</label></div>
 <p class="fine">Only provide information relevant to your enquiry. Do not submit passwords, payment card details or other sensitive credentials. Your details are received by Davis for follow-up, not directly by the university.</p>
@@ -224,6 +229,13 @@ document.getElementById('programmeLevel').addEventListener('change',renderProgra
 const form=document.getElementById('applicationForm');
 form.addEventListener('submit',async event=>{
  event.preventDefault();
+ const fileInputs=[...form.querySelectorAll('input[type="file"]')];
+ const files=fileInputs.flatMap(input=>[...input.files]);
+ const allowed=['application/pdf','image/jpeg','image/png'];
+ if(files.length>5){alert('Please upload no more than 5 files in total.');return;}
+ if(files.some(file=>file.size>25*1024*1024)){alert('Each document must be 25 MB or smaller.');return;}
+ if(files.some(file=>!allowed.includes(file.type))){alert('Please upload PDF, JPG or PNG documents only.');return;}
+
  const button=form.querySelector('button[type="submit"]');
  const success=document.getElementById('success');
  button.disabled=true;button.textContent='Submitting…';
