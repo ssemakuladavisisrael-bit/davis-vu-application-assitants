@@ -70,9 +70,9 @@ function doPost(e) {
       reference, new Date(), 'New',
       safe_(p.surname), safe_(p.given_name), safe_(p.phone_number),
       safe_(p.whatsapp_number), safe_(p.email), safe_(p.preferred_intake),
-      safe_(p.level_of_study), safe_(p.faculty), safe_(p.course),
-      safe_(p.highest_qualification), safe_(p.study_mode),
-      safe_(p.message), '', safe_(p.source || 'VU recruitment website')
+      safe_(p.level_of_study), safe_(p.faculty), safe_(p.course_of_interest),
+      safe_(p.highest_academic_qualification), safe_(p.preferred_sessions),
+      safe_(p.additional_information), '', safe_(p.source || 'VU recruitment website')
     ];
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
