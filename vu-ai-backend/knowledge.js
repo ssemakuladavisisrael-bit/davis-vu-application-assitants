@@ -8,14 +8,14 @@ export const TTL_DAYS = Object.freeze({
 });
 const DAY = 86400000;
 const VALID_CATEGORIES = new Set(Object.keys(TTL_DAYS));
-const VALID_SOURCES = new Set(["official_website", "official_document", "official_social", "owner_confirmed", "general_guidance"]);
+const VALID_SOURCES = new Set(["official_website", "official_document", "official_social", "owner_confirmed", "owner_website", "general_guidance"]);
 
 function date(value) {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 export function freshnessOf(entry, now = new Date()) {
-  const verified = date(entry.verifiedAt);
+  const verified = date(entry.fetchedAt || entry.verifiedAt || entry.source?.checkedAt);
   if (!verified) return "unverified";
   const age = now.getTime() - verified.getTime();
   if (age < -DAY) return "unverified";
@@ -35,7 +35,7 @@ function validate(entry) {
     VALID_SOURCES.has(entry.source.type) &&
     typeof entry.source.label === "string" && entry.source.label.trim() &&
     (entry.source.type === "general_guidance" || /^https:\/\//.test(entry.source.url || "")) &&
-    date(entry.verifiedAt) && typeof entry.verifiedBy === "string" && entry.verifiedBy.trim()
+    (date(entry.verifiedAt) || date(entry.fetchedAt)) && typeof entry.verifiedBy === "string" && entry.verifiedBy.trim()
   );
 }
 const normalise = value => String(value || "").toLowerCase()
@@ -56,9 +56,15 @@ function termsFor(query) {
 export async function createKnowledge(knowledgeDir) {
   let entries = [];
   try {
-    const raw = await fs.readFile(path.join(knowledgeDir, "index.json"), "utf8");
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) entries = parsed.filter(validate);
+    for (const filename of ["index.json", "auto-index.json"]) {
+      try {
+        const raw = await fs.readFile(path.join(knowledgeDir, filename), "utf8");
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) entries.push(...parsed.filter(validate));
+      } catch (error) {
+        if (error.code !== "ENOENT") console.error("Knowledge file could not be loaded:", filename, error.message);
+      }
+    }
   } catch (error) {
     if (error.code !== "ENOENT") console.error("Knowledge file could not be loaded:", error.message);
   }
