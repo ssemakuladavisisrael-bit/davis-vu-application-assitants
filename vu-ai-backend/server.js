@@ -62,23 +62,46 @@ const server = http.createServer(async (req, res) => {
       .filter(m => m && ["user", "model"].includes(m.role) && typeof m.text === "string")
       .map(m => ({ role: m.role, parts: [{ text: m.text.slice(0, 4000) }] }));
     if (!contents.length || contents[contents.length - 1].role !== "user") return send(res, 400, { error: "Please enter a message." });
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents,
-        generationConfig: { temperature: 0.45, maxOutputTokens: 700 }
-      }),
-      signal: AbortSignal.timeout(30000)
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      console.error("Gemini API error", response.status, result?.error?.status || "unknown");
-      return send(res, 502, { error: "I'm having trouble responding right now. Please try again or contact Davis directly." });
+    const requestBody = {
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents,
+      generationConfig: { temperature: 0.45, maxOutputTokens: 700 }
+    };
+
+    // Retry temporary Google capacity/rate-limit errors, then fall back to a lighter model.
+    const models = [...new Set([MODEL, "gemini-3.5-flash-lite"])];
+    let result = {};
+    let lastStatus = 0;
+    let succeeded = false;
+    for (const model of models) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+            body: JSON.stringify(requestBody),
+            signal: AbortSignal.timeout(25000)
+          });
+          result = await response.json().catch(() => ({}));
+          if (response.ok) { succeeded = true; break; }
+          lastStatus = response.status;
+          const retryable = [429, 500, 502, 503, 504].includes(response.status);
+          console.error("Gemini API response", model, response.status, result?.error?.status || "unknown");
+          if (!retryable) break;
+        } catch (error) {
+          lastStatus = 0;
+          console.error("Gemini request attempt failed", model, error.name || "Error");
+        }
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
+      }
+      if (succeeded) break;
+    }
+    if (!succeeded) {
+      console.error("All Gemini models failed; last status", lastStatus || "timeout/network");
+      return send(res, 502, { error: "I'm temporarily unable to reach the AI service. Please try sending your question again in a moment, or contact Davis on WhatsApp." });
     }
     const answer = result?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-    if (!answer) return send(res, 502, { error: "I couldn't prepare an answer. Please try again." });
+    if (!answer) return send(res, 502, { error: "I couldn't prepare an answer. Please try sending your question again." });
     return send(res, 200, { reply: answer });
   } catch (error) {
     console.error("Chat request failed", error.message);
