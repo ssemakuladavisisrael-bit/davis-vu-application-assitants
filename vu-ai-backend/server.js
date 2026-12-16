@@ -8,14 +8,17 @@ const PORT = config.port;
 const API_KEY = config.apiKey;
 let knowledge = await createKnowledge(config.knowledgeDir);
 let syncRunning = false;
+let lastWebsiteSync = { status: "not_run" };
 async function refreshWebsiteKnowledge() {
   if (syncRunning) return;
   syncRunning = true;
   try {
     const report = await syncSources(config.knowledgeDir);
     knowledge = await createKnowledge(config.knowledgeDir);
+    lastWebsiteSync = { status: "ok", ...report };
     console.log("Website knowledge refreshed:", JSON.stringify(report));
   } catch (error) {
+    lastWebsiteSync = { status: "error", checkedAt: new Date().toISOString(), message: error.message };
     console.warn("Website knowledge sync failed; using cached knowledge:", error.message);
   } finally {
     syncRunning = false;
@@ -148,7 +151,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   const path = new URL(req.url, "http://localhost").pathname;
   if (req.method === "GET" && path === "/healthz") {
-    return send(res, 200, { ok: true, service: "vu-student-ai", knowledge: knowledge.stats() });
+    return send(res, 200, { ok: true, service: "vu-student-ai", knowledge: knowledge.stats(), websiteSync: lastWebsiteSync });
   }
   if (req.method !== "POST" || path !== "/api/chat") return send(res, 404, { error: "Not found" });
   if (origin && !config.allowedOrigins.includes(origin)) return send(res, 403, { error: "Origin not allowed" });
