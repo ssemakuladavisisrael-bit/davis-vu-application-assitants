@@ -259,7 +259,7 @@ const server = http.createServer(async (req, res) => {
     if (!result.ok) {
       const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
       const hasHed = /\bH\s*E\s*D\b/i.test(allUserText) || /\bHEAD\b/i.test(allUserText);
-      const hasALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(allUserText);
+      const hasALevel = /\b(a[\s-]?level|uace|advanced level|bcm)\b/i.test(allUserText);
       const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
       const subsidiaryOnly = /subsidiary passes? only|only subsidiary passes?|no principal passes?|without (any )?principal passes?/i.test(allUserText);
       if (hasALevel && !hasDiploma && subsidiaryOnly) return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true });
