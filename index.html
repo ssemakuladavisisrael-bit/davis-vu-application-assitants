@@ -37,6 +37,27 @@ footer{border-top:1px solid var(--line);background:#fff;padding:24px;text-align:
 .faculty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:22px 0}.faculty-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;min-height:170px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:17px;color:var(--ink);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}.faculty-card:hover,.faculty-card:focus-visible{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 28px #182a4b12;outline:none}.faculty-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#eef2ff;color:var(--blue);font-size:23px}.faculty-card strong{font-size:16px;line-height:1.3}.faculty-card small{color:var(--muted);font-size:12px}.faculty-card .faculty-arrow{margin-top:auto;color:var(--blue);font-size:12px;font-weight:900}.selected-faculty{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:20px 0 12px;padding:19px;background:#fff;border:1px solid var(--line);border-radius:15px}.selected-faculty h3{font-size:21px;margin:5px 0}.selected-faculty p{font-size:12px;color:var(--muted);margin:0}.change-faculty{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;color:var(--blue);font-weight:850;cursor:pointer;white-space:nowrap}.faculty-picker{max-width:650px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0 12px}.faculty-picker label{font-size:13px}.faculty-picker select{font-weight:750}.faculty-picker .hint{margin-bottom:0}.catalogue-tools{display:grid;grid-template-columns:1fr 240px;gap:12px;margin:18px 0 10px}.faculty-empty{background:#f7f9ff;border:1px dashed #cbd5ec;border-radius:14px;padding:22px;color:#53617b;font-size:13px}.faculty-empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}.faculty-empty p{margin:0}.catalogue-count{font-size:12px;color:var(--muted);margin:8px 0 14px}.programme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.programme-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.programme-card h3{font-size:15px;line-height:1.35;margin:7px 0}.programme-card p{font-size:12px;color:var(--muted);margin:5px 0}.programme-meta{display:flex;gap:6px;flex-wrap:wrap}.programme-meta span{font-size:10px;font-weight:800;background:#eef2ff;color:#344fb4;padding:4px 7px;border-radius:6px}.requirement{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}.requirement summary{font-size:12px;font-weight:900;color:var(--blue);cursor:pointer}.requirement ul{padding-left:18px;margin:8px 0}.requirement li{font-size:12px;color:#52617c;margin:5px 0}.requirement .source-note{font-size:10px;color:var(--muted)}.programme-card .choose{margin-top:12px;border:0;background:var(--navy);color:white;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer}.not-published{font-size:12px;color:#6c5a31;background:#fff8e9;border-radius:8px;padding:10px;margin-top:10px}.programme-card[hidden]{display:none}.faculty-group{margin:22px 0}.faculty-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}.faculty-heading h3{font-size:17px;margin:0}.faculty-heading a{font-size:11px;font-weight:800;color:var(--blue)}
 @media(max-width:760px){.faculty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.faculty-grid{grid-template-columns:1fr}.selected-faculty{align-items:flex-start;flex-direction:column}.change-faculty{white-space:normal}.catalogue-tools,.programme-grid{grid-template-columns:1fr}}
 
+
+/* VU Student AI chat widget */
+#vuAiLauncher{position:fixed;right:20px;bottom:20px;z-index:50;border:0;border-radius:999px;background:#3156d9;color:#fff;padding:15px 20px;font-weight:900;box-shadow:0 12px 34px #101b3540;cursor:pointer}
+#vuAiPanel{position:fixed;right:20px;bottom:86px;z-index:51;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100vh - 120px));background:#fff;border:1px solid #dce3ef;border-radius:19px;box-shadow:0 20px 60px #101b3540;display:none;overflow:hidden;flex-direction:column}
+#vuAiPanel.open{display:flex}
+.vu-ai-head{background:#101b35;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.vu-ai-head strong{display:block;font-size:15px}.vu-ai-head small{display:block;color:#d5def2;font-size:11px}
+#vuAiClose{border:0;background:#ffffff20;color:white;border-radius:8px;padding:7px 10px;font-size:18px;cursor:pointer}
+#vuAiMessages{flex:1;overflow:auto;padding:14px;background:#f5f7fb;display:flex;flex-direction:column;gap:10px}
+.vu-ai-msg{max-width:88%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.vu-ai-msg.bot{background:white;border:1px solid #e1e6ef;align-self:flex-start;color:#17233d}
+.vu-ai-msg.user{background:#3156d9;color:white;align-self:flex-end}
+.vu-ai-quick{display:flex;gap:7px;overflow:auto;padding:9px 12px;border-top:1px solid #e1e6ef}
+.vu-ai-quick button{white-space:nowrap;border:1px solid #dce3ef;background:#fff;color:#3156d9;border-radius:99px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.vu-ai-form{padding:11px;display:flex;gap:8px;border-top:1px solid #e1e6ef}
+#vuAiInput{min-width:0;flex:1;border:1px solid #d7deea;border-radius:11px;padding:11px;font:inherit;font-size:13px}
+#vuAiSend{border:0;border-radius:10px;background:#3156d9;color:#fff;padding:0 14px;font-weight:850;cursor:pointer}
+.vu-ai-foot{padding:7px 12px;color:#68758c;font-size:10px;text-align:center;background:#fff}
+#vuAiApply{display:block;text-align:center;margin:0 12px 10px;padding:10px;border-radius:10px;background:#eaf0ff;color:#2849b7;text-decoration:none;font-size:12px;font-weight:900}
+@media(max-width:560px){#vuAiLauncher{right:13px;bottom:13px}#vuAiPanel{right:12px;bottom:75px;width:calc(100vw - 24px);height:min(620px,calc(100vh - 95px))}}
+
 </style>
 <script type="application/ld+json">
 {
@@ -255,5 +276,46 @@ form.addEventListener('submit',async event=>{
  finally{button.disabled=false;button.textContent='Submit student enquiry';}
 });
 </script>
+
+<div id="vuAiPanel" role="dialog" aria-label="VU Student AI Assistant" aria-modal="false">
+ <div class="vu-ai-head"><div><strong>VU Student AI Assistant</strong><small>Programme guidance · Student support · VU updates</small></div><button id="vuAiClose" type="button" aria-label="Close chat">×</button></div>
+ <div id="vuAiMessages" aria-live="polite"><div class="vu-ai-msg bot">Hello! 👋 I'm the VU Student AI Assistant. I can help you explore programmes, understand entry requirements, discuss your UCE/UACE results and learn about studying at Victoria University. What would you like to know?</div></div>
+ <div class="vu-ai-quick"><button type="button" data-prompt="I want to explore programmes at VU.">Explore programmes</button><button type="button" data-prompt="Help me choose a course using my UCE and UACE results.">Check my results</button><button type="button" data-prompt="Why should I consider studying at Victoria University?">Why VU?</button></div>
+ <a id="vuAiApply" href="#application">Ready to apply? Submit an enquiry to Davis →</a>
+ <form class="vu-ai-form" id="vuAiForm"><input id="vuAiInput" maxlength="1500" placeholder="Ask VU AI a question…" autocomplete="off" required><button id="vuAiSend" type="submit">Send</button></form>
+ <div class="vu-ai-foot">Independent student guidance managed by Davis Israel · Not the official VU admissions office.</div>
+</div>
+<button id="vuAiLauncher" type="button" aria-expanded="false">💬 Ask VU AI</button>
+
+
+<script>
+(()=>{
+ const API='https://vu-student-ai.onrender.com/api/chat';
+ const panel=document.getElementById('vuAiPanel'), launcher=document.getElementById('vuAiLauncher');
+ const messagesEl=document.getElementById('vuAiMessages'), form=document.getElementById('vuAiForm'), input=document.getElementById('vuAiInput'), send=document.getElementById('vuAiSend');
+ const history=[];
+ function open(){panel.classList.add('open');launcher.setAttribute('aria-expanded','true');input.focus();}
+ function close(){panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');}
+ function add(text,who){const node=document.createElement('div');node.className='vu-ai-msg '+who;node.textContent=text;messagesEl.appendChild(node);messagesEl.scrollTop=messagesEl.scrollHeight;return node;}
+ launcher.addEventListener('click',()=>panel.classList.contains('open')?close():open());
+ document.getElementById('vuAiClose').addEventListener('click',close);
+ document.getElementById('vuAiApply').addEventListener('click',close);
+ document.querySelectorAll('.vu-ai-quick button').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit();}));
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const text=input.value.trim();if(!text)return;
+  input.value='';add(text,'user');history.push({role:'user',text});send.disabled=true;send.textContent='…';
+  const waiting=add('Thinking…','bot');
+  try{
+   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+   const data=await response.json();waiting.remove();
+   if(!response.ok)throw new Error(data.error||'The assistant is temporarily unavailable.');
+   const reply=String(data.reply||'I could not prepare a response. Please try again.');add(reply,'bot');history.push({role:'model',text:reply});
+   if(history.length>20)history.splice(0,2);
+  }catch(err){waiting.textContent=err.message+' You can still use the application enquiry form or contact Davis on WhatsApp.';}
+  finally{send.disabled=false;send.textContent='Send';input.focus();}
+ });
+})();
+</script>
+
 </body>
 </html>
