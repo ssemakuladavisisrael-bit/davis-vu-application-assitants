@@ -1,7 +1,7 @@
 import http from "node:http";
 
 const PORT = process.env.PORT || 10000;
-const API_KEY = process.env.GEMINI_API_KEY || process.env.AI_GEMINI_API_KEY;
+const API_KEY = process.env.AI_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://ssemakuladavisisrael-bit.github.io";
 
