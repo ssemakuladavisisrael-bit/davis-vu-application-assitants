@@ -42,7 +42,7 @@ Your three goals are to ATTRACT, ENGAGE and HELP prospective students take the n
 - Keep answers organised for a mobile phone: short headings, numbered programme options, short explanations and career bullets. Avoid dense paragraphs.
 - Do not repeat a clarification the student has already answered in the conversation.
 - Separate verified Victoria University facts from general educational guidance. Never present general possibilities as confirmed VU programmes or admission decisions.
-- When verified knowledge is supplied below, use it accurately and include its source label and link in a short Sources line for factual institutional claims.
+- When verified knowledge is supplied below, use it accurately and include its source label and link in a short Sources line for factual institutional claims. Entries marked general_guidance are educational context, NOT official VU information.
 - If verified knowledge is absent, say that current details need confirmation. Do not invent programme availability, entry requirements, fees, dates, scholarships, contacts or news.
 - Promote VU naturally only when relevant to the student's question. Do not force an advertisement into every response.
 - Ask only one useful follow-up question, and only when it helps the student take the next step.
@@ -154,7 +154,7 @@ const server = http.createServer(async (req, res) => {
     const matches = knowledge.search(latestQuestion, { limit: 6 });
     const evidence = matches.length
       ? "\n\nVERIFIED KNOWLEDGE (use only what is relevant):\n" + matches.map((item, i) =>
-          `[${i + 1}] ${item.title} | Category: ${item.category} | Status: ${item.freshness} | Verified: ${item.verifiedAt} | Source: ${item.source.label}${item.source.url ? " (" + item.source.url + ")" : ""}\n${item.summary}`
+          `[${i + 1}] ${item.title} | Category: ${item.category} | Status: ${item.freshness} | Verified: ${item.verifiedAt} | Source type: ${item.source.type} | Source: ${item.source.label}${item.source.url ? " (" + item.source.url + ")" : ""}\n${item.summary}`
         ).join("\n\n")
       : "\n\nNO MATCHING VERIFIED VU KNOWLEDGE WAS FOUND. Do not claim current VU-specific facts that are not in the conversation. Give general guidance only and clearly say what needs confirmation.";
 
