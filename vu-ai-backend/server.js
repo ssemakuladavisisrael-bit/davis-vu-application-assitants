@@ -104,27 +104,57 @@ const server = http.createServer(async (req, res) => {
     let lastStatus = 0;
     let succeeded = false;
     for (const model of models) {
-      try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
-          body: JSON.stringify(requestBody),
-          signal: AbortSignal.timeout(model === FAST_MODEL ? 8000 : 10000)
-        });
-        result = await response.json().catch(() => ({}));
-        if (response.ok) { succeeded = true; break; }
-        lastStatus = response.status;
-        console.error("Gemini API response", model, response.status, result?.error?.status || "unknown");
-        // Do not waste the student's time retrying permanent errors.
-        if (![429, 500, 502, 503, 504].includes(response.status)) break;
-      } catch (error) {
-        lastStatus = 0;
-        console.error("Gemini request failed", model, error.name || "Error");
+      // Retry transient provider overload/timeouts once before switching models.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+            body: JSON.stringify(requestBody),
+            signal: AbortSignal.timeout(model === FAST_MODEL ? 8000 : 10000)
+          });
+          result = await response.json().catch(() => ({}));
+          if (response.ok) { succeeded = true; break; }
+          lastStatus = response.status;
+          console.error("Gemini API response", model, "attempt", attempt + 1, response.status, result?.error?.status || "unknown");
+          if (![429, 500, 502, 503, 504].includes(response.status)) break;
+        } catch (error) {
+          lastStatus = 0;
+          console.error("Gemini request failed", model, "attempt", attempt + 1, error.name || "Error");
+        }
+        if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 450));
       }
+      if (succeeded) break;
+      if (![0, 429, 500, 502, 503, 504].includes(lastStatus)) break;
     }
     if (!succeeded) {
-      console.error("Fast and fallback Gemini models failed; last status", lastStatus || "timeout/network");
-      return send(res, 502, { error: "I'm temporarily unable to reach the AI service. Please try again shortly, or contact Davis on WhatsApp." });
+      console.error("Gemini models unavailable; last status", lastStatus || "timeout/network");
+      // Keep this common recruitment question useful even during a temporary Gemini outage.
+      if (hasHed && confirmedALevel && !confirmedDiploma) {
+        const fallback = [
+          "Thanks for confirming that you mean A-Level (UACE). HED with ICT gives you a foundation for exploring several study and career directions. In this context, HED includes History, Divinity and an E subject (Economics or Entrepreneurship); ICT may be an additional subject.",
+          "",
+          "**Study areas to explore at Victoria University**",
+          "1. **Law** — explore legal studies, public service and policy-related pathways.",
+          "2. **Business and management** — explore administration, entrepreneurship and business operations.",
+          "3. **Journalism and media** — explore communication, reporting and digital media.",
+          "4. **International relations** — explore diplomacy, governance and international affairs.",
+          "5. **Social work and human resource management** — explore community services, people management and organisational support.",
+          "",
+          "**Possible career directions**",
+          "- Business and administrative roles",
+          "- Communication and digital media",
+          "- Community development and social services",
+          "- Public service and policy support",
+          "- Technology-supported office and information roles",
+          "",
+          "**Admission note:** These are areas to explore, not confirmation that you qualify for a particular programme. Eligibility depends on your exact UACE principal passes and grades, UCE results, and the current VU entry requirements.",
+          "",
+          "Which E subject did you take: Economics or Entrepreneurship?"
+        ].join("\n");
+        return send(res, 200, { reply: fallback, fallback: true });
+      }
+      return send(res, 502, { error: "The AI service is temporarily busy. Please try again in a moment, or contact Davis on WhatsApp." });
     }
     const answer = result?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
     if (!answer) return send(res, 502, { error: "I couldn't prepare an answer. Please try sending your question again." });
