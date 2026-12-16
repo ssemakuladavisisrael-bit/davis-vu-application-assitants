@@ -8,6 +8,8 @@ const SOURCES = [
     host: "vu.ac.ug",
     seeds: [
       "https://vu.ac.ug/",
+      "https://vu.ac.ug/admissions/",
+      "https://vu.ac.ug/?page=fees",
       "https://vu.ac.ug/programmes/under-graduate",
       "https://vu.ac.ug/programmes/post-graduate",
       "https://vu.ac.ug/programmes/academic-upgrading",
@@ -24,7 +26,7 @@ const SOURCES = [
     seeds: ["https://ssemakuladavisisrael-bit.github.io/davis-vu-application-assitants/"]
   }
 ];
-const MAX_PAGES_PER_SOURCE = 35;
+const MAX_PAGES_PER_SOURCE = 60;
 const MAX_HTML_BYTES = 1200000;
 const FETCH_TIMEOUT_MS = 8000;
 const RELEVANT = /programme|course|admission|apply|fee|tuition|intake|academic|upgrad|short.course|news|event|graduat|career|student|about|contact|marketing|campaign/i;
