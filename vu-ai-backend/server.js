@@ -78,7 +78,7 @@ const server = http.createServer(async (req, res) => {
     // This prevents the model from repeating the same level question when a student
     // answers briefly with "Alevel", "UACE", or "Diploma".
     const userText = messages.filter(m => m && m.role === "user" && typeof m.text === "string").map(m => m.text).join("\n");
-    const hasHed = /\bH\s*E\s*D\b/i.test(userText) || /\bHED\b/i.test(userText);
+    const hasHed = /\bH\s*E\s*D\b/i.test(userText) || /\b(HED|HEAD)\b/i.test(userText);
     const confirmedALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(userText);
     const confirmedDiploma = /\b(diploma|higher education diploma)\b/i.test(userText);
     let qualificationContext = "";
