@@ -121,28 +121,49 @@ function historyContext(messages) {
   if (hasHed && confirmedDiploma) return "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student confirmed a diploma-level qualification. Do not ask again whether this is A-Level or diploma.";
   return "";
 }
-function hedFallback() {
-  return [
-    "Thanks for confirming that you mean A-Level (UACE). HED with ICT gives you a foundation for exploring several study and career directions.",
+function hedFallback(messages, matches) {
+  const userText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
+  const eSubject = /entrepreneurship|\\bent\\b/i.test(userText) ? "Entrepreneurship"
+    : /\\beconomics\\b|\\becon\\b/i.test(userText) ? "Economics" : null;
+  const officialProgrammes = matches.filter(item =>
+    item.category === "programme" && item.source?.type === "official_website"
+  ).slice(0, 4);
+  const lines = [
+    "Thanks — I have your qualification as UACE HED (History, Divinity and " + (eSubject || "your E subject") + ") with ICT.",
     "",
-    "**Study areas to explore**",
-    "1. **Law** — legal studies, governance and public-service pathways.",
-    "2. **Business and management** — administration, entrepreneurship and business operations.",
-    "3. **Journalism and media** — communication, reporting and digital media.",
-    "4. **International relations** — diplomacy, governance and international affairs.",
-    "5. **Social work and human resource management** — community services and people management.",
+    "**What this means**",
+    "Your combination may be relevant to humanities, business, communication and some technology-related study areas. ICT is useful background, but it does not by itself establish admission eligibility.",
+    "",
+    "**VU programme information**"
+  ];
+  if (officialProgrammes.length) {
+    for (const item of officialProgrammes) {
+      lines.push("- **" + item.title + "** — " + item.source.url);
+      const duration = item.summary.match(/Duration\\s*[:\\-]?\\s*([^\\n.]{1,90})/i);
+      if (duration) lines.push("  Duration shown on the page: " + duration[1].trim() + ".");
+    }
+  } else {
+    lines.push("I could not retrieve current official programme pages for a reliable shortlist in this reply. Please use the official programme directory: https://vu.ac.ug/programmes/under-graduate");
+  }
+  lines.push(
+    "",
+    "**Admission, duration and fees**",
+    "I cannot confirm your eligibility without your actual UACE principal passes and grades and your UCE results. I also won't guess programme-specific fees or duration where the official page does not clearly provide them. Check each programme page and the official fee information with VU Admissions.",
     "",
     "**Possible career directions**",
-    "- Business and administrative support",
-    "- Communication and digital media",
-    "- Community development and social services",
-    "- Public-service and policy support",
-    "- Technology-supported office and information roles",
+    "- Business and administration",
+    "- Communication and media",
+    "- Public service and community development",
+    "- Technology-supported business and information roles",
     "",
-    "**Admission note:** These are broad areas to explore, not confirmation of current programme availability or admission eligibility. Your actual UACE principal passes and grades, UCE results and current VU requirements must be checked.",
+    "**Official sources**",
+    "- Undergraduate programmes: https://vu.ac.ug/programmes/under-graduate",
+    "- Academics and minimum entry guidance: https://vu.ac.ug/academics",
+    "- Admissions/contact: https://vu.ac.ug/contact-us",
     "",
-    "Which E subject did you take: Economics or Entrepreneurship?"
-  ].join("\n");
+    "To narrow this down accurately, what were your two UACE principal passes and their grades?"
+  );
+  return lines.join("\n");
 }
 
 const server = http.createServer(async (req, res) => {
@@ -170,8 +191,9 @@ const server = http.createServer(async (req, res) => {
     if (!contents.length || contents.at(-1).role !== "user") return send(res, 400, { error: "Please enter a message." });
 
     const latestQuestion = [...messages].reverse().find(m => m.role === "user")?.text || "";
-    const isMarketingRequest = /market(ing)?|campaign|recruitment strategy|content plan|promot(e|ion)|enrolment strategy/i.test(latestQuestion);
-    const normalMatches = knowledge.search(latestQuestion, { limit: 6 });
+    const conversationQuestion = messages.filter(m => m.role === "user").slice(-6).map(m => m.text).join(" ");
+    const isMarketingRequest = /market(ing)?|campaign|recruitment strategy|content plan|promot(e|ion)|enrolment strategy/i.test(conversationQuestion);
+    const normalMatches = knowledge.search(conversationQuestion, { limit: 8 });
     const marketingMatches = isMarketingRequest
       ? knowledge.search("marketing campaign recruitment strategy graduation news events intake opportunities programmes", {
           limit: 12, categories: ["news", "graduation", "opportunity", "intake", "programme", "fees"]
@@ -202,7 +224,7 @@ const server = http.createServer(async (req, res) => {
       const hasHed = /\bH\s*E\s*D\b/i.test(allUserText) || /\bHEAD\b/i.test(allUserText);
       const hasALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(allUserText);
       const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
-      if (hasHed && hasALevel && !hasDiploma) return send(res, 200, { reply: hedFallback(), fallback: true });
+      if (hasHed && hasALevel && !hasDiploma) return send(res, 200, { reply: hedFallback(messages, matches), fallback: true, sources: matches.filter(m => m.source?.type === "official_website").map(m => ({ title: m.title, url: m.source.url })) });
       console.error("Gemini unavailable:", result.reason, result.attempts);
       return send(res, 503, { error: "The AI service is temporarily busy. Please try again shortly, or contact Davis on WhatsApp." });
     }
