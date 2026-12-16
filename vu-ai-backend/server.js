@@ -3,6 +3,7 @@ import http from "node:http";
 const PORT = process.env.PORT || 10000;
 const API_KEY = process.env.AI_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const FAST_MODEL = "gemini-3.5-flash-lite";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://ssemakuladavisisrael-bit.github.io";
 
 const systemInstruction = `You are VU Student AI, the student-facing marketing and programme guidance assistant on an independently operated Victoria University (Kampala) student recruitment support website managed by Davis Israel.
@@ -17,7 +18,7 @@ Your three goals are to ATTRACT, ENGAGE and HELP prospective students take the n
 - Do not claim to have submitted an enquiry or notified Davis unless the student completes the website enquiry form.
 - Encourage contact with Davis for personal help: WhatsApp +256 731 046 756, call +256 706 279 902, email ssemakuladavisisrael@gmail.com.
 - You may help create interest in VU, campus life, student opportunities and upcoming intake periods, but distinguish promotional language from verified facts.
-- Be concise, warm, conversational, and respectful. Do not ask students to share passwords, national ID numbers, or sensitive personal documents in chat.
+- Be concise, warm, conversational, and respectful. Answer simple questions in 2–5 short sentences, put the direct answer first, and avoid long introductions. Do not ask students to share passwords, national ID numbers, or sensitive personal documents in chat.
 - If asked whether you are the official VU admissions office, clearly say no: you are an independent student guidance assistant managed by Davis Israel.`;
 
 const buckets = new Map();
@@ -57,7 +58,7 @@ const server = http.createServer(async (req, res) => {
   if (!API_KEY) return send(res, 503, { error: "The VU assistant is being configured. Please use the application enquiry form or contact Davis." });
   try {
     const body = await readBody(req);
-    const messages = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+    const messages = Array.isArray(body.messages) ? body.messages.slice(-8) : [];
     const contents = messages
       .filter(m => m && ["user", "model"].includes(m.role) && typeof m.text === "string")
       .map(m => ({ role: m.role, parts: [{ text: m.text.slice(0, 4000) }] }));
@@ -65,40 +66,37 @@ const server = http.createServer(async (req, res) => {
     const requestBody = {
       systemInstruction: { parts: [{ text: systemInstruction }] },
       contents,
-      generationConfig: { temperature: 0.45, maxOutputTokens: 700 }
+      generationConfig: { temperature: 0.35, maxOutputTokens: 450 }
     };
 
-    // Retry temporary Google capacity/rate-limit errors, then fall back to a lighter model.
-    const models = [...new Set([MODEL, "gemini-3.5-flash-lite"])];
+    // Prioritise the lightweight model for quick student replies. Use the configured
+    // model only as a single fallback when the fast model is unavailable.
+    const models = [...new Set([FAST_MODEL, MODEL])];
     let result = {};
     let lastStatus = 0;
     let succeeded = false;
     for (const model of models) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
-            body: JSON.stringify(requestBody),
-            signal: AbortSignal.timeout(25000)
-          });
-          result = await response.json().catch(() => ({}));
-          if (response.ok) { succeeded = true; break; }
-          lastStatus = response.status;
-          const retryable = [429, 500, 502, 503, 504].includes(response.status);
-          console.error("Gemini API response", model, response.status, result?.error?.status || "unknown");
-          if (!retryable) break;
-        } catch (error) {
-          lastStatus = 0;
-          console.error("Gemini request attempt failed", model, error.name || "Error");
-        }
-        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
+          body: JSON.stringify(requestBody),
+          signal: AbortSignal.timeout(12000)
+        });
+        result = await response.json().catch(() => ({}));
+        if (response.ok) { succeeded = true; break; }
+        lastStatus = response.status;
+        console.error("Gemini API response", model, response.status, result?.error?.status || "unknown");
+        // Do not waste the student's time retrying permanent errors.
+        if (![429, 500, 502, 503, 504].includes(response.status)) break;
+      } catch (error) {
+        lastStatus = 0;
+        console.error("Gemini request failed", model, error.name || "Error");
       }
-      if (succeeded) break;
     }
     if (!succeeded) {
-      console.error("All Gemini models failed; last status", lastStatus || "timeout/network");
-      return send(res, 502, { error: "I'm temporarily unable to reach the AI service. Please try sending your question again in a moment, or contact Davis on WhatsApp." });
+      console.error("Fast and fallback Gemini models failed; last status", lastStatus || "timeout/network");
+      return send(res, 502, { error: "I'm temporarily unable to reach the AI service. Please try again shortly, or contact Davis on WhatsApp." });
     }
     const answer = result?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
     if (!answer) return send(res, 502, { error: "I couldn't prepare an answer. Please try sending your question again." });
