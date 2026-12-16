@@ -2,10 +2,30 @@ import http from "node:http";
 import { config } from "./config.js";
 import { generateWithFallback } from "./gemini-client.js";
 import { createKnowledge } from "./knowledge.js";
+import { syncSources } from "./source-sync.js";
 
 const PORT = config.port;
 const API_KEY = config.apiKey;
-const knowledge = await createKnowledge(config.knowledgeDir);
+let knowledge;
+try {
+  const report = await syncSources(config.knowledgeDir);
+  console.log("Website knowledge sync:", JSON.stringify(report));
+} catch (error) {
+  console.warn("Website sync failed; using cached knowledge:", error.message);
+}
+knowledge = await createKnowledge(config.knowledgeDir);
+let syncRunning = false;
+setInterval(async () => {
+  if (syncRunning) return;
+  syncRunning = true;
+  try {
+    const report = await syncSources(config.knowledgeDir);
+    knowledge = await createKnowledge(config.knowledgeDir);
+    console.log("Website knowledge refreshed:", JSON.stringify(report));
+  } catch (error) {
+    console.warn("Scheduled website sync failed:", error.message);
+  } finally { syncRunning = false; }
+}, 6 * 60 * 60 * 1000).unref?.();
 const buckets = new Map();
 
 const systemInstruction = `You are VU Student AI, the student-facing marketing and programme guidance assistant on an independently operated Victoria University (Kampala) student recruitment support website managed by Davis Israel.
@@ -42,7 +62,7 @@ Your three goals are to ATTRACT, ENGAGE and HELP prospective students take the n
 - Keep answers organised for a mobile phone: short headings, numbered programme options, short explanations and career bullets. Avoid dense paragraphs.
 - Do not repeat a clarification the student has already answered in the conversation.
 - Separate verified Victoria University facts from general educational guidance. Never present general possibilities as confirmed VU programmes or admission decisions.
-- When verified knowledge is supplied below, use it accurately and include its source label and link in a short Sources line for factual institutional claims. Entries marked general_guidance are educational context, NOT official VU information.
+- When verified knowledge is supplied below, use it accurately and include its source label and link in a short Sources line for factual institutional claims. Entries marked general_guidance are educational context, NOT official VU information. Entries from owner_website describe the Davis recruitment website, not official university policy. Only official_website records may be treated as claims published by VU.
 - If verified knowledge is absent, say that current details need confirmation. Do not invent programme availability, entry requirements, fees, dates, scholarships, contacts or news.
 - Promote VU naturally only when relevant to the student's question. Do not force an advertisement into every response.
 - Ask only one useful follow-up question, and only when it helps the student take the next step.
@@ -154,7 +174,7 @@ const server = http.createServer(async (req, res) => {
     const matches = knowledge.search(latestQuestion, { limit: 6 });
     const evidence = matches.length
       ? "\n\nVERIFIED KNOWLEDGE (use only what is relevant):\n" + matches.map((item, i) =>
-          `[${i + 1}] ${item.title} | Category: ${item.category} | Status: ${item.freshness} | Verified: ${item.verifiedAt} | Source type: ${item.source.type} | Source: ${item.source.label}${item.source.url ? " (" + item.source.url + ")" : ""}\n${item.summary}`
+          `[${i + 1}] ${item.title} | Category: ${item.category} | Status: ${item.freshness} | Last checked: ${item.fetchedAt || item.verifiedAt} | Source type: ${item.source.type} | Source: ${item.source.label}${item.source.url ? " (" + item.source.url + ")" : ""}\n${item.summary}`
         ).join("\n\n")
       : "\n\nNO MATCHING VERIFIED VU KNOWLEDGE WAS FOUND. Do not claim current VU-specific facts that are not in the conversation. Give general guidance only and clearly say what needs confirmation.";
 
