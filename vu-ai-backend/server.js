@@ -77,15 +77,15 @@ const server = http.createServer(async (req, res) => {
     // Carry the student's qualification clarification forward explicitly.
     // This prevents the model from repeating the same level question when a student
     // answers briefly with "Alevel", "UACE", or "Diploma".
-    const userText = messages.filter(m => m && m.role === "user" && typeof m.text === "string").map(m => m.text).join("\\n");
-    const hasHed = /\\bH\\s*E\\s*D\\b/i.test(userText) || /\\bHED\\b/i.test(userText);
-    const confirmedALevel = /\\b(a[\\s-]?level|uace|advanced level)\\b/i.test(userText);
-    const confirmedDiploma = /\\b(diploma|higher education diploma)\\b/i.test(userText);
+    const userText = messages.filter(m => m && m.role === "user" && typeof m.text === "string").map(m => m.text).join("\n");
+    const hasHed = /\bH\s*E\s*D\b/i.test(userText) || /\bHED\b/i.test(userText);
+    const confirmedALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(userText);
+    const confirmedDiploma = /\b(diploma|higher education diploma)\b/i.test(userText);
     let qualificationContext = "";
     if (hasHed && confirmedALevel && !confirmedDiploma) {
-      qualificationContext = "\\n\\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student has confirmed they mean A-Level/UACE, not a diploma. Do NOT ask again whether this is A-Level or diploma. Continue answering their original question about what they can do with their HED A-Level combination and ICT. HED here refers to History, an E subject (Economics OR Entrepreneurship), and Divinity; do not assume which E subject. Ask about Economics versus Entrepreneurship only if it materially changes the next recommendation. Give useful career and further-study directions now, and clearly distinguish general possibilities from verified VU admission eligibility.";
+      qualificationContext = "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student has confirmed they mean A-Level/UACE, not a diploma. Do NOT ask again whether this is A-Level or diploma. Continue answering their original question about what they can do with their HED A-Level combination and ICT. HED here refers to History, an E subject (Economics OR Entrepreneurship), and Divinity; do not assume which E subject. Ask about Economics versus Entrepreneurship only if it materially changes the next recommendation. Give useful career and further-study directions now, and clearly distinguish general possibilities from verified VU admission eligibility.";
     } else if (hasHed && confirmedDiploma) {
-      qualificationContext = "\\n\\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student has confirmed a diploma-level qualification. Do NOT ask again whether this is A-Level or diploma. Continue based on the diploma route and ask for the exact award title only if needed.";
+      qualificationContext = "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student has confirmed a diploma-level qualification. Do NOT ask again whether this is A-Level or diploma. Continue based on the diploma route and ask for the exact award title only if needed.";
     }
     const requestBody = {
       systemInstruction: { parts: [{ text: systemInstruction + qualificationContext }] },
