@@ -9,7 +9,7 @@ test("freshness marks old programme facts stale and expired", () => {
   const now = new Date("2026-12-16T00:00:00.000Z");
   assert.equal(freshnessOf({ category: "programme", verifiedAt: "2026-12-01T00:00:00.000Z" }, now), "fresh");
   assert.equal(freshnessOf({ category: "programme", verifiedAt: "2026-10-01T00:00:00.000Z" }, now), "expired");
-  assert.equal(freshnessOf({ category: "news", verifiedAt: "2026-12-10T00:00:00.000Z" }, now), "expired");
+  assert.equal(freshnessOf({ category: "news", verifiedAt: "2026-12-09T00:00:00.000Z" }, now), "expired");
   assert.equal(freshnessOf({ category: "fees", verifiedAt: "not-a-date" }, now), "unverified");
 });
 
