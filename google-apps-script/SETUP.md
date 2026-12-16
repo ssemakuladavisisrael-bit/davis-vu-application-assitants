@@ -1,14 +1,17 @@
 # VU Google Sheets workspace setup
 
-This is a separate, low-cost Google Apps Script backend for the VU student-recruitment website. It does not connect to or reuse the Davis AI or Kampala Threads databases.
+This is a separate, low-cost Google Apps Script backend for the VU student-recruitment website. It is preconfigured for Davis's existing Google Sheet. It does not connect to or reuse the Davis AI or Kampala Threads databases.
 
-## 1. Create the private VU spreadsheet
-1. Sign in to the Google account that should own the VU applicant records.
-2. Create a new blank Google Sheet named **VU Student Recruitment Workspace**.
-3. Do not share it publicly. Keep access limited to you and any person you explicitly authorise.
+## 1. Use the Google Sheet you already created
+Use this exact spreadsheet — do not create another one:
+
+https://docs.google.com/spreadsheets/d/1Megjt_UaVqwMkSSqxckgGTMv2f_VS3kbLgMwGaU9Ero/edit
+
+The backend is already configured with this spreadsheet ID. It adds an `Applicants` tab and a `Workspace` tab without deleting your existing tabs or data. Keep the spreadsheet private and share it only with people you explicitly authorise.
 
 ## 2. Add the Apps Script files
-1. In the Sheet, open **Extensions → Apps Script**.
+1. Open the spreadsheet above while signed in to the Google account that should own the applicant records.
+2. Open **Extensions → Apps Script**.
 2. Replace the contents of the default `Code.gs` with the contents of this repository's `google-apps-script/Code.gs`.
 3. In Apps Script, click **+ → HTML**, name the file exactly `Admin` (without the .html extension), and paste the contents of `google-apps-script/Admin.html`.
 4. Save the project.
