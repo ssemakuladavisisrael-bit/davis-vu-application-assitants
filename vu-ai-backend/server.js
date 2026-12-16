@@ -171,6 +171,38 @@ function hedFallback(messages, matches) {
   return lines.join("\n");
 }
 
+
+function subsidiaryOnlyFallback(messages) {
+  const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
+  const hasBioChemSubs = /biology/i.test(allUserText) && /chemistry/i.test(allUserText);
+  const lines = [
+    "Thanks for clarifying. If you obtained **subsidiary passes only and no principal pass** in UACE, I need to be clear about your entry options.",
+    "",
+    "**What you can join at VU**",
+    "1. **Higher Education Certificate (HEC)-General** — VU publishes this as a one-year foundation programme. Its programme page states UACE with at least two subsidiary passes and at least five UCE credits as the direct-entry requirement. It can prepare students for further study, including progression to the Humanities and Social Sciences or Business and Management faculties, subject to the university's progression rules.",
+    "   Official page: https://vu.ac.ug/programme/higher-education-certificate-hec-general"
+  ];
+  if (hasBioChemSubs) {
+    lines.push(
+      "",
+      "2. **Higher Education Certificate in Biological Sciences (HEB)** — this may be another route only if Biology and Chemistry are among your subsidiary passes and you have UCE credits in English, Mathematics, Biology and Chemistry.",
+      "   Official page: https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb"
+    );
+  }
+  lines.push(
+    "",
+    "**What you cannot assume you qualify for**",
+    "- A bachelor's degree normally requires at least two UACE principal passes, so subsidiary passes alone do not meet the normal direct-entry requirement.",
+    "- VU diploma programme pages generally require at least one principal pass, so I cannot tell you that you qualify for direct diploma entry with no principal passes.",
+    "",
+    "**Duration and fees**",
+    "The HEC-General programme is listed as one year. I cannot confirm the current tuition total from the information available in this reply; use the fee-structure link on the programme page or confirm the current amount with VU Admissions.",
+    "",
+    "**One question so I can guide you correctly:** Do you have at least five credit passes at UCE/O-Level?"
+  );
+  return lines.join("\n");
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
   cors(res, origin);
@@ -229,6 +261,8 @@ const server = http.createServer(async (req, res) => {
       const hasHed = /\bH\s*E\s*D\b/i.test(allUserText) || /\bHEAD\b/i.test(allUserText);
       const hasALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(allUserText);
       const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
+      const subsidiaryOnly = /subsidiary passes? only|only subsidiary passes?|no principal passes?|without (any )?principal passes?/i.test(allUserText);
+      if (hasALevel && !hasDiploma && subsidiaryOnly) return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true });
       if (hasHed && hasALevel && !hasDiploma) return send(res, 200, { reply: hedFallback(messages, matches), fallback: true, sources: matches.filter(m => m.source?.type === "official_website").map(m => ({ title: m.title, url: m.source.url })) });
       console.error("Gemini unavailable:", result.reason, result.attempts);
       return send(res, 503, { error: "The AI service is temporarily busy. Please try again shortly, or contact Davis on WhatsApp." });
