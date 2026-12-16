@@ -81,7 +81,7 @@ function linksFrom(html, baseUrl, host, basePath) {
   }
   return [...new Set(found)];
 }
-async function fetchPage(url) {
+async function fetchPage(url, expectedHost) {
   const response = await fetch(url, {
     headers: { "User-Agent": "VU-Student-AI-KnowledgeSync/1.0", "Accept": "text/html,application/xhtml+xml" },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -89,7 +89,7 @@ async function fetchPage(url) {
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const finalUrl = new URL(response.url);
-  if (finalUrl.protocol !== "https:") throw new Error("Non-HTTPS redirect blocked");
+  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== expectedHost) throw new Error("Redirect outside the approved source host blocked");
   const type = response.headers.get("content-type") || "";
   if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) return null;
   const html = await response.text();
@@ -109,7 +109,7 @@ export async function syncSources(knowledgeDir) {
       if (seen.has(url)) continue;
       seen.add(url);
       try {
-        const page = await fetchPage(url);
+        const page = await fetchPage(url, source.host);
         if (!page) continue;
         fetched += 1;
         const text = cleanHtml(page.html);
