@@ -28,5 +28,6 @@ jobs:
           node --check config.js
           node --check gemini-client.js
           node --check knowledge.js
+          node --check source-sync.js
       - name: Run tests
         run: npm test
