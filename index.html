@@ -1,948 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Davis VU Application Assistant</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="Independent admissions guidance and application assistance for prospective students interested in Victoria University, Kampala.">
+<title>Davis Admissions Assistant | Application Support</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
-header{background:#0b3d91;color:#fff;padding:24px 16px;text-align:center}header h1{margin:0 0 7px;font-size:27px}header p{margin:0}
-nav{background:#fff;position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px;border-bottom:1px solid #ddd}
-nav a{text-decoration:none;color:#0b3d91;font-weight:700;padding:8px 10px}
-.container{max-width:1000px;margin:24px auto;padding:0 15px}
-.hero,.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 5px 22px #00000012;margin-bottom:20px}
-.hero h2{color:#0b3d91;margin-top:0}.hero p{line-height:1.6;color:#4b5563}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.actions a{padding:12px 16px;border-radius:9px;text-decoration:none;font-weight:700}
-.whatsapp{background:#128c7e;color:#fff}.call{background:#0b3d91;color:#fff}
-h2{color:#0b3d91}.search{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;margin:10px 0 18px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.filters button{border:1px solid #0b3d91;background:#fff;color:#0b3d91;padding:8px 12px;border-radius:20px;cursor:pointer}
-.filters button.active{background:#0b3d91;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.course{border:1px solid #dbe3ee;border-radius:13px;padding:17px;background:#fff}
-.course h3{font-size:17px;margin:8px 0}.faculty{font-size:12px;color:#64748b}.code{display:inline-block;background:#eef5ff;color:#0b3d91;border-radius:6px;padding:4px 7px;font-weight:700;font-size:12px}
-.course button{width:100%;padding:11px;border:0;border-radius:8px;background:#0b3d91;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}
-.small{font-size:13px;color:#64748b;line-height:1.5}
-label{display:block;font-weight:700;margin:15px 0 6px}.required::after{content:" *";color:#c62828}.required-note{background:#fff5f5;border:1px solid #f1c7c7;color:#8a1c1c;padding:10px;border-radius:8px;font-size:13px;margin:10px 0 15px}input,select,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}textarea{min-height:100px}
-.submit{width:100%;margin-top:20px;padding:14px;border:0;border-radius:9px;background:#0b3d91;color:#fff;font-size:17px;font-weight:700}
-.note{background:#eef5ff;padding:13px;border-radius:9px;margin-top:16px;font-size:13px;line-height:1.5}
-.success{display:none;background:#e8f7ee;color:#166534;padding:14px;border-radius:9px;margin-top:15px}
-.modal{display:none;position:fixed;inset:0;background:#f4f7fb;z-index:20;padding:0;overflow:auto}.modalbox{width:100%;max-width:1000px;min-height:100vh;background:#f4f7fb;border-radius:0;padding:22px 18px 40px;margin:0 auto}.detail-header{background:#fff;border-radius:16px;padding:18px 20px;margin:12px 0 18px;box-shadow:0 4px 18px #0000000d}.detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.detail-top .submit{width:auto;min-width:150px;margin:0;padding:12px 20px}.detail-main-title{font-size:25px;margin:14px 0 5px}.detail-intro{background:#fff;padding:15px 18px;border-radius:12px}.detail-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.detail-section{background:#fff;padding:18px}.detail-section h3{font-size:17px}.back-label{color:#0b3d91;font-weight:700;font-size:14px}
-.close{float:right;border:0;background:#eee;border-radius:50%;width:35px;height:35px;cursor:pointer}
-footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
-@media(max-width:600px){nav{justify-content:flex-start;overflow:auto}.hero,.card{padding:18px}}
-
-.detail-intro{line-height:1.6;color:#475569}.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.detail-section{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:11px;padding:14px}.detail-section h3{margin:0 0 9px;color:#0b3d91;font-size:16px}.detail-section p,.detail-section li{font-size:14px;line-height:1.55;color:#334155}.detail-section ul{padding-left:19px;margin:8px 0}.fee-table{width:100%;border-collapse:collapse;font-size:14px}.fee-table td{padding:8px;border-bottom:1px solid #e2e8f0}.fee-table td:last-child{text-align:right;font-weight:700}.official-link{display:inline-block;margin:8px 0;color:#0b3d91;font-weight:700}.fee-note{font-size:12px;color:#64748b;line-height:1.5}.modalbox{max-width:820px}.modalbox .submit{margin-top:15px}
- .vu-hero-video{position:relative;isolation:isolate;overflow:hidden;background-position:center;background-size:cover}.vu-hero-video iframe{display:block;position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;border:0;z-index:1;pointer-events:none}.vu-hero-video:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,20,42,.08),rgba(4,20,42,.55));z-index:2;pointer-events:none}.vu-hero-video .vu-photo-caption{z-index:3}
-/* Full-width VU-inspired opening screen: video behind the hero content */
-.vu-home-hero.vu-full-hero{position:relative;display:flex;align-items:center;width:100vw;left:50%;transform:translateX(-50%);min-height:min(690px,calc(100svh - 120px));margin:0;overflow:hidden;background:#061b36;isolation:isolate}
-.vu-full-video{position:absolute;inset:0;z-index:0;min-height:100%;background:#061b36 url('https://s3.us-east-1.amazonaws.com/victoria-university-elearning/website/images/intro_section_banner/487728ba-e0a1-4c7e-877f-df6e42e1ad86.jpg') center/cover no-repeat}
-.vu-full-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(3,17,39,.91) 0%,rgba(3,17,39,.72) 48%,rgba(3,17,39,.28) 100%),linear-gradient(0deg,rgba(3,17,39,.38),transparent 55%)}
-.vu-full-copy{position:relative;z-index:2;width:min(1160px,100%);margin:0 auto;padding:76px 34px 82px;align-items:flex-start}
-.vu-full-copy h2{font-size:clamp(54px,7vw,88px);max-width:720px}
-.vu-full-copy>p{max-width:650px;font-size:17px;color:#f1f5fa}
-.vu-full-copy .vu-hero-actions{margin:24px 0 18px}
-.vu-full-copy .gold-btn,.vu-full-copy .outline-btn{border-radius:3px;padding:15px 21px}
-.vu-full-copy .vu-level-links{gap:22px}
-@media(max-width:800px){.vu-home-hero.vu-full-hero{min-height:650px}.vu-full-copy{padding:65px 24px}.vu-full-copy h2{font-size:clamp(48px,12vw,68px)}}
-@media(max-width:480px){.vu-home-hero.vu-full-hero{min-height:680px}.vu-full-copy{padding:52px 20px}.vu-full-copy>p{font-size:15px}.vu-full-copy .vu-hero-actions{gap:9px}.vu-full-copy .gold-btn,.vu-full-copy .outline-btn{font-size:12px;padding:12px 14px}}
-
-/* Reference-inspired opening layout */
-:root{--ref-navy:#0d1b3e;--ref-ink:#1b2a4a;--ref-red:#c8102e;--ref-gold:#e2b93b;--ref-cyan:#38c7f0;--ref-header:#eceef2}
-.reference-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,3vw,34px);min-height:86px;background:var(--ref-header);border-bottom:1px solid #d9dce3;box-shadow:0 3px 15px #07152e0b}
-.reference-brand{display:flex;align-items:center;gap:13px;color:var(--ref-ink);text-decoration:none}
-.reference-mark{width:48px;height:48px;border:2px solid var(--ref-red);border-radius:50% 50% 8px 8px;display:grid;place-items:center;color:var(--ref-red);font-weight:800;font-size:17px;letter-spacing:-1px}
-.reference-brand-name{font-size:clamp(19px,2vw,26px);font-weight:500;letter-spacing:-.7px}
-.reference-brand-name b{color:var(--ref-red);font-weight:500}
-.reference-menu-btn{display:flex;align-items:center;gap:12px;border:0;border-radius:999px;background:var(--ref-navy);color:#fff;padding:7px 22px 7px 8px;font:600 16px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 20px #0d1b3e35}
-.reference-menu-icon{width:42px;height:42px;border-radius:50%;background:#1b2b55;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
-.reference-menu-icon i{display:block;width:18px;height:2px;border-radius:2px;background:white}
-.reference-nav{display:none;position:sticky;top:86px;z-index:29;background:var(--ref-navy);padding:10px clamp(18px,4vw,40px) 20px;box-shadow:0 12px 25px #06152d40}
-.reference-nav.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 24px}
-.reference-nav a{display:block;padding:14px 4px;border-bottom:1px solid #ffffff20;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
-.reference-nav a:hover{color:var(--ref-gold)}
-.reference-hero{min-height:calc(100svh - 86px)!important;max-height:900px;background:#07152e!important}
-.reference-hero .vu-full-video{background-color:#07152e}
-.reference-hero .vu-full-video iframe{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
-.reference-aurora{position:absolute;inset:-25%;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 25% 38%,#2f9be64d,transparent 38%),radial-gradient(circle at 72% 68%,#38c7f038,transparent 36%);animation:refDrift 18s ease-in-out infinite alternate}
-#referenceNetwork{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.reference-shade{z-index:3!important;background:linear-gradient(90deg,rgba(5,17,39,.88),rgba(5,17,39,.58) 55%,rgba(5,17,39,.28)),linear-gradient(0deg,rgba(5,17,39,.76),transparent 65%)!important}
-.reference-copy{z-index:4!important;padding:clamp(56px,9vh,100px) clamp(22px,5vw,72px) 90px!important;width:min(1240px,100%)!important}
-.reference-eyebrow{display:inline-block;margin-bottom:24px;color:var(--ref-gold);font:400 13px/1.4 'Space Mono',monospace;letter-spacing:.2em}
-.reference-copy h2{color:#fff!important;font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(54px,8vw,100px)!important;line-height:1.02;letter-spacing:-.065em;margin:0 0 22px;max-width:850px}
-.reference-copy h2 em{font-style:normal;background:linear-gradient(90deg,#fff 0%,#e2b93b 35%,#fff 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:refShimmer 5s linear infinite}
-.reference-copy>p{max-width:650px!important;color:#eef3fa!important;font-size:clamp(15px,1.5vw,18px)!important;line-height:1.75}
-.reference-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 25px!important}
-.reference-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:49px;border-radius:4px!important;padding:14px 21px!important;font-size:14px;font-weight:700;letter-spacing:.01em}
-.reference-actions .gold-btn{background:var(--ref-gold)!important;color:#14213d!important;border:1px solid var(--ref-gold)}
-.reference-actions .outline-btn{background:#ffffff0d!important;color:#fff!important;border:1px solid #ffffffa8!important;backdrop-filter:blur(8px)}
-.reference-actions a:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.reference-levels{display:flex;gap:0!important;flex-wrap:wrap}
-.reference-levels a{padding:0 18px 0 0!important;margin:0 18px 8px 0;border-right:1px solid #ffffff70;color:#f1f5fa!important;font-size:13px;font-weight:600}
-.reference-levels a:last-child{border:0}
-.reference-caption{margin-top:24px;color:#ffffffa8;font:10px 'Space Mono',monospace;letter-spacing:.16em}
-@keyframes refDrift{from{transform:translate3d(-4%,-3%,0) rotate(0)}to{transform:translate3d(5%,4%,0) rotate(12deg)}}
-@keyframes refShimmer{from{background-position:0 0}to{background-position:-220% 0}}
-@media(max-width:700px){.reference-header{min-height:74px;padding:10px 14px}.reference-mark{width:42px;height:42px}.reference-brand-name{font-size:18px}.reference-menu-btn{font-size:14px;padding-right:16px}.reference-menu-icon{width:38px;height:38px}.reference-nav{top:74px}.reference-hero{min-height:calc(100svh - 74px)!important;max-height:none}.reference-copy{padding:54px 20px 70px!important}.reference-copy h2{font-size:clamp(48px,13vw,70px)!important}.reference-actions{display:grid;grid-template-columns:1fr;max-width:330px}.reference-actions a{width:100%}.reference-levels{gap:8px 0!important}.reference-levels a{font-size:11px;padding-right:10px!important;margin-right:10px}.reference-caption{font-size:9px}}
-@media(prefers-reduced-motion:reduce){.reference-aurora,.reference-copy h2 em{animation:none!important}.reference-hero .vu-full-video iframe{transform:none}}
-
-
-/* Make the graduation footage fill the entire hero background */
-.reference-hero .vu-full-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#07152e!important}
-.reference-hero .vu-full-video iframe{
-  position:absolute!important;left:50%!important;top:50%!important;
-  width:max(100%,177.78vh)!important;height:max(100%,56.25vw)!important;
-  min-width:100%!important;min-height:100%!important;
-  max-width:none!important;max-height:none!important;
-  transform:translate(-50%,-50%)!important;object-fit:cover!important;
-  border:0!important
-}
-@media(max-width:700px){
-  .reference-hero .vu-full-video iframe{
-    width:max(100%,177.78svh)!important;
-    height:max(100%,56.25vw)!important
-  }
-}
-
-
-/* Guided programme discovery: category → sector → programme */
-.programme-explorer{scroll-margin-top:105px}
-.explorer-subtitle{color:var(--vu-navy);font-size:19px;margin:24px 0 14px}
-.category-grid,.sector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0 24px}
-.category-choice,.sector-choice{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:22px;background:#fff;border:1px solid #dfe6ef;border-top:3px solid var(--vu-gold);border-radius:4px;cursor:pointer;min-height:145px;transition:transform .18s,box-shadow .18s}
-.category-choice:hover,.sector-choice:hover{transform:translateY(-3px);box-shadow:0 12px 24px #102b4c12}
-.category-choice strong,.sector-choice strong{font-size:17px;color:var(--vu-navy)}
-.category-choice span,.sector-choice span{font-size:13px;line-height:1.5;color:var(--muted)}
-.category-choice em,.sector-choice em{font-style:normal;font-size:11px;font-weight:700;color:#8a692c;letter-spacing:.04em}
-.explorer-back{border:0;background:#edf2f8;color:var(--vu-blue);font-weight:700;padding:10px 13px;border-radius:3px;cursor:pointer;margin:12px 0}
-#programmeStage .programme-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#programmeStage .explorer-subtitle{margin:12px 0}
-@media(max-width:600px){.category-grid,.sector-grid{grid-template-columns:1fr}.category-choice,.sector-choice{min-height:115px}}
-
-/* Victoria University crest and relevant programme photography */
-.reference-mark{overflow:visible;background:transparent!important;border:0!important;border-radius:0!important;padding:0;box-shadow:none;width:58px;height:58px}
-.reference-mark img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:0;transform:none}
-.category-choice,.sector-choice{position:relative;overflow:hidden;padding:0 0 18px!important}
-.category-choice img,.sector-choice img{display:block;width:100%;height:142px;object-fit:cover;background:#e8edf4}
-.category-choice strong,.sector-choice strong{padding:0 17px}
-.category-choice span,.sector-choice span{padding:0 17px}
-.category-choice em,.sector-choice em{padding:0 17px}
-.explorer-card-top{display:flex;align-items:center;justify-content:space-between;padding:10px 15px 0}
-.vu-badge-crop{display:flex;flex:0 0 76px;width:76px;height:44px;align-items:center;justify-content:center;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}.vu-badge-crop img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;transform:none;border-radius:0}
-.explorer-card-top span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#9b2734}
-.course{overflow:hidden;padding:0 0 18px!important}
-.course-photo{display:block;width:100%;height:190px;object-fit:cover;object-position:center 35%;background:#e8edf4;filter:saturate(1.08);}
-.course-content{padding:15px 18px 0}
-.course-content button{margin-top:12px}
-@media(max-width:600px){.category-choice img,.sector-choice img{height:155px}.course-photo{height:190px}}
-
-/* Admissions application guidance and progress */
-.application-progress{background:#f7f9fc;border:1px solid #e1e8f0;border-radius:10px;padding:16px;margin:18px 0 22px}
-.application-progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;color:#17345d;font-size:13px;font-weight:700}
-.application-progress-track{height:9px;border-radius:20px;background:#e1e8f0;overflow:hidden}
-.application-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#0b3d91,#d6ad57);transition:width .2s ease}
-.application-stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.application-stage{font-size:11px;color:#77859a;text-align:center;padding:7px 3px;border-radius:6px;background:#edf1f6}
-.application-stage.active{background:#e8f0ff;color:#0b3d91;font-weight:700}
-.application-stage.done{background:#e8f7ee;color:#166534;font-weight:700}
-.reference-number{font-weight:800;letter-spacing:.04em;display:block;margin-top:7px}
-.file-guidance{background:#fff8e8;border:1px solid #f0dfb5;color:#6c531c;padding:11px 13px;border-radius:8px;font-size:12px;line-height:1.5;margin:12px 0}
-@media(max-width:520px){.application-stages{grid-template-columns:repeat(2,1fr)}.application-progress-top{align-items:flex-start;flex-direction:column}}
-
-/* Five-step application wizard inspired by VU's current application journey */
-.vu-wizard{margin:18px 0 22px;background:#fff;border:1px solid #dfe6ef;padding:18px;border-radius:4px}
-.vu-wizard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.vu-wizard-head h3{margin:0 0 5px;color:var(--vu-navy);font-size:20px}
-.vu-wizard-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-.vu-wizard-count{font-size:12px;font-weight:800;color:var(--vu-blue);white-space:nowrap}
-.vu-wizard-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 20px}
-.vu-wizard-step{min-width:0;border:0;background:#eef2f7;color:#63738a;padding:10px 5px;text-align:center;font-size:11px;font-weight:700;line-height:1.35;border-radius:3px;cursor:pointer}
-.vu-wizard-step span{display:grid;place-items:center;width:25px;height:25px;margin:0 auto 6px;border-radius:50%;background:#dce4ef;color:#33445e;font-size:12px}
-.vu-wizard-step.active{background:#e8effa;color:#0b3d91;box-shadow:inset 0 -3px #d6ad57}
-.vu-wizard-step.active span,.vu-wizard-step.done span{background:#0b3d91;color:white}
-.vu-wizard-step.done{color:#0b3d91;background:#f0f5fb}
-.vu-wizard-panel{display:none;min-height:180px}
-.vu-wizard-panel.active{display:block}
-.vu-wizard-panel h4{margin:0 0 5px;color:var(--vu-navy);font-size:18px}
-.vu-wizard-panel>.small{margin:0 0 15px;line-height:1.5}
-.vu-wizard-controls{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:15px;border-top:1px solid #e7edf4}
-.vu-wizard-controls button{border:1px solid #cbd5e1;background:#fff;color:#17345d;padding:12px 18px;border-radius:3px;font-weight:700;cursor:pointer}
-.vu-wizard-controls button.primary{background:var(--vu-blue);border-color:var(--vu-blue);color:white}
-.vu-wizard-controls button:disabled{opacity:.35;cursor:not-allowed}
-.vu-wizard-panel label{margin-top:17px}
-.vu-wizard-panel input,.vu-wizard-panel select,.vu-wizard-panel textarea{background:#fff}
-.vu-wizard-panel .small{line-height:1.55}
-.vu-wizard-panel .note{margin-top:18px}
-@media(max-width:560px){.vu-wizard{padding:13px}.vu-wizard-track{gap:3px}.vu-wizard-step{font-size:9px;padding:8px 2px}.vu-wizard-step span{width:22px;height:22px}.vu-wizard-controls button{padding:11px 13px;font-size:13px}}
-
-</style>
-<style>
-:root{--vu-navy:#071d3b;--vu-blue:#0b3d91;--vu-gold:#d6ad57;--ink:#18263b;--muted:#66758a;--paper:#f4f7fb}
-body{font-family:Arial,Helvetica,sans-serif;background:#f4f6fa;color:var(--ink)}
-.topline{background:#06172e;color:#dce6f4;padding:9px max(20px,calc((100% - 1160px)/2));font-size:10px;letter-spacing:1.3px;font-weight:700;display:flex;justify-content:space-between;gap:12px}
-.topline span{color:#c7d2e2;font-weight:400;letter-spacing:.3px}
-.site-header{background:#fff;color:var(--ink);padding:18px max(20px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;border-bottom:1px solid #e8edf4}
-.brand-lockup{display:flex;align-items:center;gap:13px}.brand-mark{width:54px;height:54px;border:2px solid var(--vu-gold);background:var(--vu-navy);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-size:20px;font-weight:700;letter-spacing:-1px}
-.site-header h1{font-size:19px;margin:0 0 5px;color:var(--vu-navy);letter-spacing:-.4px}.site-header p{margin:0;font-size:9px;letter-spacing:2px;color:#77859a;font-weight:700}
-.header-contact a{color:var(--vu-blue);font-size:13px;text-decoration:none;font-weight:700;border:1px solid #d9e2ef;padding:11px 15px;border-radius:3px}
-.main-nav{position:sticky;top:0;background:#fff;z-index:5;display:flex;justify-content:center;gap:34px;padding:15px 18px;border-bottom:1px solid #e6ebf2}
-.main-nav a{color:#273a54;text-decoration:none;font-size:13px;font-weight:700}.main-nav a:hover{color:var(--vu-blue)}
-.container{max-width:1160px;margin:28px auto;padding:0 20px}
-.hero{position:relative;overflow:hidden;min-height:350px;background:linear-gradient(112deg,#071d3b 0%,#0b3d78 65%,#124c91 100%);border-radius:3px;padding:48px 46px 68px;color:#fff;display:grid;grid-template-columns:1.5fr .8fr;gap:36px;align-items:center;box-shadow:0 16px 36px #071d3b20}
-.hero:after{content:"";position:absolute;width:340px;height:340px;border:1px solid #ffffff18;border-radius:50%;right:-105px;top:-150px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06;pointer-events:none}
-.hero-copy{position:relative;z-index:1}.eyebrow,.hero-kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:#e0bd73}.hero h2{font-family:Georgia,serif;font-size:clamp(32px,4.2vw,49px);line-height:1.12;color:#fff;margin:15px 0}.hero h2 em{font-weight:400;color:#e4c77f}.hero-copy>p{max-width:580px;color:#d5e0ee;font-size:15px;line-height:1.8}.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:25px}.actions a{border-radius:2px;padding:13px 18px;font-size:13px}.whatsapp{background:#d8b66b;color:#091d36}.hero-link{color:#fff;text-decoration:none;font-weight:700}.hero-aside{position:relative;z-index:1;background:#ffffff10;border:1px solid #ffffff25;padding:23px 22px}.hero-aside-inner>p{font-size:12px;color:#d6e1ee;margin:18px 0 0}.journey-step{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid #ffffff25;color:#fff;font-size:13px}.journey-step b{font-family:Georgia,serif;color:#e0bd73;font-size:20px;font-weight:400}.hero-foot{position:absolute;bottom:0;left:0;right:0;padding:13px 46px;background:#06172e80;color:#d6e1ee;font-size:9px;letter-spacing:1.4px}.hero-foot i{color:#e0bd73;font-style:normal;padding:0 8px}
-.card{border-radius:3px;box-shadow:0 8px 25px #12243a0b;border:1px solid #e7ebf1;padding:30px;margin:24px 0}.card h2{font-family:Georgia,serif;color:var(--vu-navy);font-size:28px;margin:0 0 8px}.small{color:var(--muted)}
-#courses>.small{max-width:760px} .search{border-radius:3px;border:1px solid #d5deea;background:#fbfcfe}.filters button{border-radius:2px;border-color:#d4deeb;color:#284365}.filters button.active{background:var(--vu-navy);border-color:var(--vu-navy)}
-.grid{grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}.course{border-radius:3px;border:1px solid #e0e6ee;padding:20px;transition:transform .18s,box-shadow .18s}.course:hover{transform:translateY(-3px);box-shadow:0 12px 24px #102b4c12}.course h3{color:var(--vu-navy);line-height:1.4}.code{background:#f7f0df;color:#805e1e;border-radius:2px}.course button{background:var(--vu-blue);border-radius:2px}
-.submit{background:var(--vu-blue);border-radius:2px}.detail-header{border-radius:3px}.detail-section{border-radius:3px}.detail-intro{border-radius:3px}
-footer{background:var(--vu-navy);color:#c8d5e5;margin-top:35px}
-#about{border-left:4px solid var(--vu-gold)}
-@media(max-width:700px){.topline{padding:9px 16px;font-size:9px;flex-direction:column;gap:4px}.site-header{padding:15px 16px}.site-header h1{font-size:16px}.header-contact{display:none}.main-nav{justify-content:flex-start;gap:22px;overflow:auto;white-space:nowrap}.container{padding:0 13px;margin:16px auto}.hero{grid-template-columns:1fr;padding:32px 23px 62px;gap:22px;min-height:0}.hero h2{font-size:34px}.hero-aside{max-width:100%}.hero-foot{padding:12px 20px;font-size:8px;line-height:1.6}.card{padding:21px 17px}.card h2{font-size:24px}.grid{grid-template-columns:1fr}.actions{gap:15px}}
-</style>
-<style>
-.vu-welcome{margin:25px 0 34px;padding:58px 52px;background:linear-gradient(115deg,#061a35,#0b3d78);color:#fff;position:relative;overflow:hidden}
-.vu-welcome:after{content:"VU";position:absolute;right:4%;top:5%;font-family:Georgia,serif;font-size:190px;font-weight:bold;color:#ffffff0b;line-height:1}
-.section-kicker{font-size:10px;letter-spacing:2px;font-weight:700;color:#bd9850}
-.vu-welcome h2{font-family:Georgia,serif;color:#fff;font-size:clamp(32px,4vw,48px);line-height:1.13;margin:16px 0}
-.vu-welcome h2 em{color:#e2c17d;font-weight:400}.vu-welcome p{max-width:620px;color:#d7e2ef;line-height:1.8;font-size:15px}
-.welcome-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.welcome-actions a{padding:13px 18px;background:#d8b66b;color:#071d3b;text-decoration:none;font-weight:700;font-size:13px}.welcome-actions a+ a{background:transparent;border:1px solid #ffffff70;color:#fff}
-.vu-features{padding:24px 0 32px}.section-heading{text-align:center;max-width:700px;margin:0 auto 25px}.section-heading h2,.vu-news h2,.vu-pathway h2{font-family:Georgia,serif;color:#071d3b;font-size:30px;margin:10px 0}.section-heading p,.vu-news p,.vu-pathway p{color:#66758a;line-height:1.7;font-size:14px}
-.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.feature-card{background:#fff;border:1px solid #e3e9f1;border-top:3px solid #c7a35d;padding:23px;min-height:210px}.feature-number{font-family:Georgia,serif;color:#c3a05e;font-size:22px}.feature-card h3{color:#09284d;font-size:17px;margin:16px 0 9px}.feature-card p{color:#64748b;font-size:13px;line-height:1.7}.feature-card a{display:inline-block;margin-top:8px;color:#0b3d91;font-size:12px;font-weight:700;text-decoration:none}
-.vu-pathway{margin:18px 0 28px;padding:28px 32px;background:#eaf0f7;display:flex;justify-content:space-between;align-items:center;gap:24px}.vu-pathway>div{max-width:700px}.vu-pathway h2{font-size:26px}.vu-pathway p{margin-bottom:0}.vu-pathway>a,.vu-news>a{background:#0b3d78;color:#fff;text-decoration:none;padding:14px 18px;white-space:nowrap;font-size:13px;font-weight:700}
-.vu-news{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:27px 30px;background:#fff;border:1px solid #e3e9f1;margin:22px 0}.vu-news>div{max-width:700px}.vu-news h2{font-size:25px}.vu-news p{margin-bottom:0}.about-card{border-left:4px solid #c7a35d}
-@media(max-width:760px){.vu-welcome{padding:38px 24px}.vu-welcome:after{font-size:130px;right:-5px}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0}.vu-pathway,.vu-news{align-items:flex-start;flex-direction:column;padding:23px}.section-heading h2,.vu-news h2{font-size:25px}}
-</style>
-<style>
-.vu-home-hero{display:grid;grid-template-columns:1fr 1fr;min-height:430px;background:#061b36;color:#fff;margin:24px 0 0;overflow:hidden}
-.vu-hero-copy{padding:55px 42px 28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
-.vu-eyebrow{display:block;font-size:10px;letter-spacing:2px;font-weight:800;color:#d9b66d}.vu-eyebrow.dark{color:#98702c}
-.vu-hero-copy h2{font-family:Georgia,serif;color:#fff;font-size:clamp(48px,6vw,76px);line-height:.98;margin:18px 0}.vu-hero-copy h2 em{font-weight:400;color:#e2c27e}
-.vu-hero-copy>p{font-size:15px;line-height:1.8;color:#d6e0ec;max-width:480px}
-.vu-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}.gold-btn,.outline-btn{padding:14px 18px;text-decoration:none;font-weight:700;font-size:13px}.gold-btn{background:#d8b66b;color:#071d3b}.outline-btn{border:1px solid #ffffff70;color:#fff}
-.vu-level-links{display:flex;gap:15px;flex-wrap:wrap;margin-top:12px}.vu-level-links a{font-size:11px;color:#d5dfec;text-decoration:none;border-bottom:1px solid #d9b66d;padding-bottom:4px}
-.vu-hero-photo{position:relative;background:linear-gradient(0deg,#061b36aa,transparent 60%),url('https://s3.us-east-1.amazonaws.com/victoria-university-elearning/website/images/intro_section_banner/487728ba-e0a1-4c7e-877f-df6e42e1ad86.jpg') center/cover no-repeat;min-height:430px}
-.vu-photo-caption{position:absolute;bottom:28px;left:28px;display:flex;flex-direction:column;gap:7px}.vu-photo-caption span{font-size:9px;letter-spacing:2px;color:#f3d99e}.vu-photo-caption strong{font:26px Georgia,serif;color:white}
-.vu-announcement{display:flex;align-items:center;gap:18px;padding:15px 20px;background:#f2ead8;border-bottom:1px solid #e4d4b4}.vu-announcement>span{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#886322;white-space:nowrap}.vu-announcement p{margin:0;color:#26364c;font-size:13px;line-height:1.6}.vu-announcement a{color:#0b3d78;font-weight:700;text-decoration:none}
-.vu-why{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin:65px 0 28px}.vu-why-image{height:360px;overflow:hidden}.vu-why-image img{width:100%;height:100%;object-fit:cover}.vu-why-copy h2,.vu-section-title h2,.vu-news h2,.vu-contact-band h2{font:38px/1.15 Georgia,serif;color:#071d3b;margin:12px 0}.vu-why-copy .vu-lead{font-size:16px;color:#42536a;line-height:1.7}.vu-why-copy h3{font-size:13px;letter-spacing:1px;color:#9b762f;margin:25px 0 8px;text-transform:uppercase}.vu-why-copy h4{font:22px Georgia,serif;color:#102d50;margin:0 0 10px}.vu-why-copy>p:not(.vu-lead){font-size:14px;line-height:1.7;color:#66758a}.text-link{color:#0b3d91;font-weight:700;text-decoration:none;font-size:13px}
-.vu-benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:24px 0 70px}.vu-benefits article{background:white;border:1px solid #e2e8f0;border-top:3px solid #c7a35d;padding:21px 18px}.vu-benefits article>span{font:24px Georgia,serif;color:#c6a15b}.vu-benefits h3{font-size:15px;color:#09284d;line-height:1.4}.vu-benefits p{font-size:13px;line-height:1.7;color:#66758a}
-.vu-ai-section{padding:56px 35px;background:#071d3b;color:white;margin:40px 0}.vu-section-title{max-width:750px;margin:0 auto 28px;text-align:center}.vu-section-title h2{font-size:36px}.vu-ai-section .vu-section-title h2{color:white}.vu-ai-section .vu-section-title p{color:#c8d5e5;line-height:1.7}.vu-ai-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.vu-ai-cards a{display:block;text-decoration:none;padding:23px;background:#ffffff0d;border:1px solid #ffffff26;color:white;transition:.2s}.vu-ai-cards a:hover{background:#ffffff18;transform:translateY(-3px)}.vu-ai-cards span{font-size:9px;letter-spacing:1.4px;color:#dfbd76}.vu-ai-cards h3{font:23px Georgia,serif;margin:16px 0 8px}.vu-ai-cards p{font-size:13px;line-height:1.7;color:#d1dceb;min-height:66px}.vu-ai-cards b{font-size:12px;color:#e4c783}
-.vu-block{margin:65px 0}.vu-block-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.vu-block-grid article{background:#fff;border:1px solid #e4e9f0}.vu-block-grid img{width:100%;height:205px;object-fit:cover;display:block}.vu-block-grid article>div{padding:19px}.vu-block-grid h3{font:22px Georgia,serif;color:#0b2c50;margin:0 0 9px}.vu-block-grid p{font-size:13px;line-height:1.7;color:#66758a}
-.vu-life{margin:70px 0;padding:55px 32px;background:#071d3b}.vu-life .vu-section-title h2{color:#fff}.vu-life .vu-section-title p{color:#d0dbea;line-height:1.7}.vu-life .gold-btn{display:inline-block;margin-top:8px}.vu-life-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}.vu-life-grid figure{margin:0;position:relative;min-height:250px;background:#0c2a4e;overflow:hidden}.vu-life-grid img{width:100%;height:100%;min-height:250px;object-fit:cover;display:block;opacity:.9}.vu-life-grid figcaption{position:absolute;bottom:0;left:0;right:0;padding:32px 16px 15px;background:linear-gradient(transparent,#06172ee8);display:flex;flex-direction:column;gap:5px;color:#fff}.vu-life-grid figcaption b{font:19px Georgia,serif}.vu-life-grid figcaption span{font-size:12px;color:#e0e7f0}
-.vu-stats{display:grid;grid-template-columns:repeat(4,1fr);background:#f0eadc;margin:-70px 0 65px;padding:27px 15px;gap:12px}.vu-stats div{text-align:center;display:flex;flex-direction:column;gap:7px}.vu-stats strong{font:34px Georgia,serif;color:#0b3d78}.vu-stats span{font-size:12px;color:#59677a}
-.vu-news{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:start;margin:65px 0}.vu-news h2{margin-top:10px}.vu-news>div>p{color:#66758a;line-height:1.7;font-size:14px}.vu-news-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vu-news-list>a{padding:17px;background:#fff;border:1px solid #e2e8f0;text-decoration:none;display:flex;flex-direction:column;gap:8px}.vu-news-list span{font-size:9px;letter-spacing:1px;color:#98702c;font-weight:700}.vu-news-list b{font-size:14px;line-height:1.4;color:#09284d}.vu-news-list small{font-size:11px;color:#0b3d91}.vu-news-list .all-news{background:#0b3d78;color:white;font-weight:700;display:flex;justify-content:center;align-items:center}
-.vu-contact-band{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:35px;background:#eaf0f7;margin:35px 0}.vu-contact-band h2{font-size:29px}.vu-contact-band p{color:#66758a;line-height:1.7;font-size:14px}.vu-contact-band>a{background:#0b3d78;color:white;text-decoration:none;padding:15px 19px;font-size:13px;font-weight:700;white-space:nowrap}
-@media(max-width:800px){.vu-home-hero{grid-template-columns:1fr}.vu-hero-copy{padding:38px 25px}.vu-hero-photo{min-height:260px}.vu-why{grid-template-columns:1fr;gap:22px;margin:40px 0}.vu-why-image{height:260px}.vu-benefits{grid-template-columns:1fr 1fr}.vu-ai-cards,.vu-block-grid{grid-template-columns:1fr}.vu-life-grid{grid-template-columns:1fr 1fr}.vu-life-grid .life-large{grid-column:1/-1}.vu-stats{grid-template-columns:1fr 1fr}.vu-news{grid-template-columns:1fr;gap:20px}.vu-contact-band{flex-direction:column;align-items:flex-start}.vu-section-title h2,.vu-why-copy h2{font-size:31px}}
-@media(max-width:480px){.vu-announcement{align-items:flex-start;flex-direction:column;gap:5px}.vu-benefits{grid-template-columns:1fr}.vu-life{padding:38px 18px}.vu-life-grid{grid-template-columns:1fr}.vu-life-grid .life-large{grid-column:auto}.vu-news-list{grid-template-columns:1fr}.vu-level-links{gap:10px}.vu-level-links a{font-size:10px}}
-
-.vu-programme-showcase{margin:65px 0 45px}.vu-programme-showcase .vu-section-title{margin-bottom:25px}.vu-programme-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.vu-programme-photos a{position:relative;display:block;height:220px;overflow:hidden;background:#071d3b;text-decoration:none}.vu-programme-photos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s;opacity:.9}.vu-programme-photos a:hover img{transform:scale(1.05)}.vu-programme-photos a:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#06172ee8)}.vu-programme-photos span{position:absolute;z-index:1;left:16px;right:12px;bottom:16px;color:white;font:19px Georgia,serif}.vu-programme-showcase+#courses{margin-top:20px}#courses{scroll-margin-top:85px}#courses .small{line-height:1.65}
-@media(max-width:800px){.vu-programme-photos{grid-template-columns:repeat(2,minmax(0,1fr))}.vu-programme-photos a{height:190px}}
-@media(max-width:480px){.vu-programme-photos{grid-template-columns:1fr 1fr;gap:9px}.vu-programme-photos a{height:155px}.vu-programme-photos span{font-size:15px;left:10px;bottom:11px}}
-
-/* Final usability and polish */
-html{scroll-behavior:smooth;scroll-padding-top:88px}
-:focus-visible{outline:3px solid #d8b66b;outline-offset:3px}
-.main-nav{gap:clamp(12px,2.5vw,30px);box-shadow:0 5px 16px #071d3b08}
-.main-nav a{white-space:nowrap}
-.programme-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.programme-heading h2{margin:8px 0 0}
-.programme-count{display:inline-flex;align-items:center;justify-content:center;background:#f3eddf;border:1px solid #e8dcc1;color:#74551f;padding:9px 13px;font-size:12px;font-weight:700;letter-spacing:.2px}
-#courses .filters{gap:9px}
-#courses .filters button{font-size:12px;transition:background .18s,color .18s,border-color .18s}
-.course{position:relative;display:flex;flex-direction:column;min-height:205px}
-.course .faculty{line-height:1.55;flex:1;margin-top:4px}
-.course button{margin-top:16px}
-.course button:hover,.submit:hover{filter:brightness(1.1)}
-.course:focus-within{border-color:#c6a15b;box-shadow:0 0 0 2px #c6a15b22}
-.floating-whatsapp{position:fixed;right:20px;bottom:20px;z-index:12;display:flex;align-items:center;gap:9px;background:#128c7e;color:#fff;text-decoration:none;padding:13px 17px;border-radius:30px;box-shadow:0 8px 25px #06172e35;font-size:13px;font-weight:700}
-.floating-whatsapp span{font-size:17px}
-.floating-whatsapp:hover{background:#0d756a;transform:translateY(-2px)}
-.vu-programme-photos a:focus-visible,.vu-life-grid figure:focus-within{outline:3px solid #d8b66b;outline-offset:3px}
-@media(max-width:700px){.main-nav{gap:19px;padding:13px 15px}.main-nav a{font-size:12px}.programme-heading{align-items:flex-start;flex-direction:column}.floating-whatsapp{right:13px;bottom:13px;padding:12px 15px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
-
-</style>
-
-<style id="screenshot-layout-refinements">
-/* Match the supplied reference: keep the university crest completely visible. */
-.reference-header{min-height:88px;padding:10px clamp(16px,3vw,34px);gap:16px}
-.reference-brand{min-width:0;gap:14px}
-.reference-mark{width:72px!important;height:72px!important;min-width:72px;flex:0 0 72px;display:flex!important;align-items:center;justify-content:center;overflow:visible!important}
-.reference-mark img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;display:block}
-.reference-brand-name{line-height:1.15}
-.reference-hero{min-height:calc(100svh - 88px)!important}
-.reference-copy{max-width:1240px}
-.vu-badge-crop{width:82px;height:54px;flex-basis:82px;overflow:visible!important}
-.vu-badge-crop img{width:100%;height:100%;object-fit:contain!important;object-position:center}
-.course-photo{width:100%;height:190px;object-fit:cover;object-position:center}
-@media(max-width:700px){
- .reference-header{min-height:76px;padding:8px 14px}
- .reference-mark{width:58px!important;height:58px!important;min-width:58px;flex-basis:58px}
- .reference-hero{min-height:calc(100svh - 76px)!important}
- .reference-brand{gap:10px}
- .reference-brand-name{font-size:18px}
-}
-</style>
-
-<style>
-/* Dedicated, app-like programme and application screens */
-body.view-open{overflow:hidden}
-#courses.programme-selection-screen{display:block!important;position:fixed;inset:0;z-index:45;width:100%;max-width:none;height:100dvh;overflow-y:auto;margin:0;padding:0 0 40px;border:0;border-radius:0;background:#f4f6fa;box-shadow:none}
-#courses .selection-screen-inner{width:min(1160px,100%);margin:0 auto;padding:0 20px 40px}
-#courses .selection-screen-top,#apply .application-screen-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px max(20px,calc((100% - 1120px)/2));margin:0 -20px 22px;background:#fff;border-bottom:1px solid #e4e9f0;box-shadow:0 4px 16px #07152e0b}
-#courses .selection-screen-top strong,#apply .application-screen-top strong{color:#071d3b;font-size:16px}
-.screen-back{border:1px solid #d5dce6;background:#fff;color:#17345d;padding:10px 15px;border-radius:3px;font-weight:700;cursor:pointer}
-#courses .programme-heading{margin-top:8px}
-#modal{z-index:70}
-#apply.application-screen{display:block!important;position:fixed;inset:0;z-index:90;width:100%;max-width:none;height:100dvh;overflow-y:auto;margin:0;padding:0;border:0;border-radius:0;background:#f4f6fa;box-shadow:none}
-#apply .application-screen-inner{width:min(900px,100%);margin:0 auto;padding:0 20px 50px}
-#apply .application-screen-top{margin:0 -20px 22px}
-#apply .application-screen-title{margin:0 0 5px;font-size:26px;color:#071d3b}
-#apply .application-screen-inner>.small{margin:0 0 14px}
-#apply .vu-wizard{margin-top:16px;box-shadow:0 5px 22px #0000000b}
-@media(max-width:600px){
- #courses .selection-screen-top,#apply .application-screen-top{padding:12px 16px}
- #courses .selection-screen-inner,#apply .application-screen-inner{padding-left:14px;padding-right:14px}
- #apply .application-screen-title{font-size:22px}
-}
-
-/* Continuous, scrollable programme page inspired by the official VU browsing experience */
-#modal{position:fixed;inset:0;z-index:70;overflow-y:auto;background:#fff;overscroll-behavior:contain}
-#modal .modalbox{width:100%;max-width:none;min-height:100vh;margin:0;padding:0 0 36px;background:#fff;border-radius:0}
-#modal .close{position:fixed;top:14px;right:18px;z-index:85;background:#fff;color:#13264a;border:1px solid #dce2ea;box-shadow:0 3px 14px #07152e20}
-#modal .detail-header{display:none}
-#modal #programmeDetails{width:100%}
-.official-detail-hero{position:relative;min-height:410px;display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(110deg,#071a37 0%,#123d70 60%,#235a83 100%);color:#fff}
-.official-detail-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 25%,#ffffff20,transparent 34%),linear-gradient(90deg,#06172ee8,#09274dbb 65%,#09274d66)}
-.official-detail-hero-overlay{position:absolute;inset:0;border-bottom:5px solid #d5ad5b}
-.official-detail-hero-copy{position:relative;z-index:1;width:min(1180px,100%);margin:0 auto;padding:76px 28px 58px}
-.official-detail-eyebrow,.official-section-kicker{display:block;color:#bd9650;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;line-height:1.6}
-.official-detail-hero h1{max-width:850px;margin:14px 0;font-family:Georgia,serif;font-size:clamp(34px,5.2vw,62px);line-height:1.08;color:#fff}
-.official-detail-hero-copy>p{color:#e1e9f3;font-size:14px}
-.official-detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.official-detail-actions button,.official-detail-cta button{border:0;background:#d8b76d;color:#13264a;padding:14px 24px;font-weight:800;cursor:pointer;border-radius:2px}
-.official-detail-actions a{display:inline-flex;align-items:center;padding:13px 22px;border:1px solid #ffffffa6;color:#fff;text-decoration:none;font-weight:700}
-.official-detail-content{width:min(1180px,100%);margin:0 auto;padding:0 28px}
-.official-detail-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:36px;padding:54px 0 38px;align-items:start}
-.official-detail-intro h2,.official-detail-section h2,.official-detail-cta h2{font-family:Georgia,serif;color:#11294d;font-size:clamp(26px,3vw,36px);line-height:1.2;margin:10px 0 15px}
-.official-detail-intro p,.official-detail-section p{color:#4c5b70;font-size:15px;line-height:1.85}
-.programme-facts{display:grid;grid-template-columns:1fr 1fr;background:#f3f6fa;border-top:3px solid #d3ad64;padding:8px 18px}
-.programme-facts>div{padding:15px 8px;border-bottom:1px solid #dce3ec}
-.programme-facts span,.programme-facts strong{display:block}.programme-facts span{color:#738096;font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}.programme-facts strong{color:#142b4e;font-size:14px;line-height:1.45}
-.official-detail-tabs{position:sticky;top:0;z-index:8;display:flex;gap:0;overflow-x:auto;white-space:nowrap;background:#fff;border-top:1px solid #e1e6ed;border-bottom:1px solid #dce3ec;box-shadow:0 5px 15px #07152e0b;margin:0 -28px;padding:0 28px;scrollbar-width:thin}
-.official-detail-tabs a{display:block;padding:18px 17px;color:#243b5a;text-decoration:none;font-size:13px;font-weight:700;border-bottom:3px solid transparent}
-.official-detail-tabs a:hover{color:#0b3d78;border-bottom-color:#d4ae62}
-.official-detail-section{padding:52px 0;border-bottom:1px solid #e5eaf0;scroll-margin-top:70px;max-width:920px}
-.official-detail-section h2{margin-bottom:18px}
-.official-detail-section ul{padding-left:22px;columns:2;column-gap:42px}
-.official-detail-section li{break-inside:avoid;color:#43536a;line-height:1.8;padding:3px 0;font-size:14px}
-.official-fee-lead,.official-fee-note{background:#f5f7fa;padding:14px 17px;border-left:3px solid #d4ae62}
-.official-detail-cta{margin:48px 0 26px;padding:42px;background:#0c2445;color:#fff}
-.official-detail-cta h2{color:#fff}.official-detail-cta p{color:#d8e1ed;line-height:1.7}.official-detail-cta a{display:inline-block;margin:14px 0 0 14px;color:#fff;font-weight:700}
-.official-assistance-disclosure{font-size:12px;line-height:1.7;color:#64748b;border-top:1px solid #e5eaf0;padding:20px 0 0}
-@media(max-width:700px){.official-detail-hero{min-height:360px}.official-detail-hero-copy{padding:65px 20px 38px}.official-detail-content{padding:0 20px}.official-detail-intro{grid-template-columns:1fr;gap:18px;padding:38px 0 25px}.official-detail-tabs{margin:0 -20px;padding:0 12px}.official-detail-tabs a{padding:15px 12px;font-size:12px}.official-detail-section{padding:38px 0}.official-detail-section ul{columns:1}.official-detail-cta{padding:28px 22px;margin-top:32px}.official-detail-cta a{margin-left:0;display:block}.programme-facts{grid-template-columns:1fr 1fr}}
+:root{--ink:#17233d;--navy:#101b35;--blue:#3156d9;--gold:#e8b85a;--paper:#f5f7fb;--muted:#68758c;--line:#e1e6ef}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.head{max-width:1120px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,var(--blue),#17254b);display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:-1px}.brand b{display:block;font-size:17px;line-height:1.2}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+nav{display:flex;gap:18px;align-items:center}nav a{color:var(--ink);text-decoration:none;font-size:13px;font-weight:700}.nav-cta,.primary{background:var(--blue);color:#fff!important;border:0;border-radius:10px;padding:12px 17px;text-decoration:none;font-weight:800;cursor:pointer}
+main{max-width:1120px;margin:auto;padding:26px 22px 60px}.hero{border-radius:25px;overflow:hidden;background:radial-gradient(circle at 85% 15%,#4868d8 0,transparent 32%),linear-gradient(125deg,#101b35,#1c3263 65%,#263f80);color:#fff;padding:clamp(32px,7vw,76px);position:relative}.hero:after{content:"DA";position:absolute;right:4%;bottom:-90px;font-size:clamp(180px,28vw,360px);font-weight:950;color:#ffffff0a;line-height:1;pointer-events:none}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-.045em;max-width:700px;margin:18px 0}.hero p{max-width:650px;color:#e2e9f8;font-size:16px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.hero-actions a{padding:13px 18px;border-radius:10px;text-decoration:none;font-weight:800}.hero-actions .light{background:#fff;color:var(--navy)}.hero-actions .ghost{border:1px solid #ffffff80;color:#fff}
+.disclosure{margin:18px 0;background:#fff8e9;border:1px solid #f1dfb8;color:#76531a;padding:13px 16px;border-radius:12px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;margin-top:24px;align-items:start}.panel,.side{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 8px 30px #182a4b08}.panel h2{margin:0 0 7px;font-size:27px;letter-spacing:-.03em}.sub{margin:0 0 22px;color:var(--muted)}.section-title{font-size:14px;font-weight:900;margin:25px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:12px;font-weight:800;color:#34425d;margin-bottom:6px}.field{min-width:0}.field.full{grid-column:1/-1}input,select,textarea{width:100%;border:1px solid #d7deea;background:#fff;border-radius:10px;padding:13px;font:inherit;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3156d91a}textarea{min-height:90px;resize:vertical}.hint{font-size:11px;color:var(--muted);margin-top:5px}.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:7px;font-weight:600;margin:0}.checks input{width:auto}.submit{grid-column:1/-1;width:100%;padding:15px;font-size:15px;margin-top:8px}.fine{grid-column:1/-1;font-size:11px;color:var(--muted);margin:0}.success{display:none;grid-column:1/-1;background:#eaf8ef;color:#17613a;border:1px solid #bce5cb;border-radius:12px;padding:15px}.side h3{margin:0 0 8px}.side p,.side li{font-size:13px;color:var(--muted)}.contact{display:block;color:var(--blue);font-weight:800;text-decoration:none;margin:10px 0}.tag{display:inline-block;background:#eef2ff;color:#344fb4;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;margin:3px 4px 3px 0}
+footer{border-top:1px solid var(--line);background:#fff;padding:24px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav a:not(.nav-cta){display:none}}@media(max-width:540px){.head{padding:11px 15px}.brand b{font-size:15px}main{padding:16px 13px 40px}.hero{border-radius:18px}form{grid-template-columns:1fr}.field.full,.submit,.fine,.success{grid-column:1}.panel,.side{padding:19px}}
 </style>
 </head>
 <body>
-<header class="reference-header">
-  <a class="reference-brand" href="#" aria-label="Davis VU Application Assistant home">
-    <span class="reference-mark"><img src="https://www.yellow.ug/img/ug/k/1710920149-25-victoria-university-vu.jpg" alt="Victoria University Kampala crest"></span>
-    <span class="reference-brand-name">Victoria <b>University</b></span>
-  </a>
-  <button class="reference-menu-btn" id="referenceMenuBtn" type="button" aria-expanded="false" aria-controls="referenceNav">
-    <span class="reference-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span>
-  </button>
-</header>
-<nav class="reference-nav" id="referenceNav" aria-label="Main navigation">
-  <a href="https://victoriaug.live/about-vu" target="_blank" rel="noopener">About VU</a>
-  <a href="#courses">Admissions</a><a href="#courses">Academics</a><a href="#vu-life">Students</a>
-  <a href="#news">News &amp; Gallery</a><a href="https://victoriaug.live/" target="_blank" rel="noopener">Official VU Website ↗</a>
-  <a href="#contact">Admissions Support</a><a href="#about">About Davis</a>
-</nav>
-
-<div class="container">
-<section class="vu-home-hero vu-full-hero reference-hero">
-  <div class="vu-hero-video vu-full-video" aria-hidden="true"><iframe src="https://www.youtube.com/embed/jlBjs7-UROY?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=jlBjs7-UROY&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Victoria University 9th Graduation Ceremony (2025)" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <div class="reference-aurora" aria-hidden="true"></div>
-  <canvas id="referenceNetwork" aria-hidden="true"></canvas>
-  <div class="vu-full-overlay reference-shade"></div>
-  <div class="vu-hero-copy vu-full-copy reference-copy">
-    <span class="reference-eyebrow">EXPLORE YOUR PATH</span>
-    <h2>The Future<br>is <em>Here.</em></h2>
-    <p>Experience a world-class transformative university education you deserve. Applications are now open for all programme levels.</p>
-    <div class="vu-hero-actions reference-actions">
-      <a href="#courses" class="gold-btn open-programme-explorer">Apply Now</a>
-      <a href="#courses" class="outline-btn open-programme-explorer">Explore Programmes</a>
-      <a href="https://victoriaug.live/ai/career-match" target="_blank" rel="noopener" class="outline-btn">Find My Programme ↗</a>
-    </div>
-    <div class="vu-level-links reference-levels"><a href="#courses" data-study-level="Undergraduate">Undergraduate</a><a href="#courses" data-study-level="Postgraduate">Postgraduate</a><a href="#courses" data-study-level="Academic Upgrading">Academic Upgrading</a><a href="#courses" data-study-level="Short Courses">Short Courses</a></div>
-    <div class="reference-caption">VICTORIA UNIVERSITY · KAMPALA, UGANDA</div>
-  </div>
+<header><div class="head">
+<a class="brand" href="#"><span class="mark">DA</span><span><b>Davis Admissions Assistant</b><small>Independent application support</small></span></a>
+<nav><a href="#how">How it works</a><a href="#contact">Contact</a><a class="nav-cta" href="#application">Start application</a></nav>
+</div></header>
+<main>
+<section class="hero">
+<span class="eyebrow">Your next step starts here</span>
+<h1>Get guidance for your university application.</h1>
+<p>Share your details and the programme you are interested in. Davis can help you understand the application process and follow up with you about the next steps.</p>
+<div class="hero-actions"><a class="light" href="#application">Start application</a><a class="ghost" href="#how">How it works</a></div>
 </section>
-<section class="vu-announcement"><span>ANNOUNCEMENT</span><p><b>Applications are OPEN</b> — March, July & October intakes, Undergraduate, Postgraduate, Academic Upgrading and Short Courses. <a href="#courses">Explore programmes →</a></p></section>
-
-<section class="vu-why">
-<div class="vu-why-image"><img src="https://victoriaug.live/__l5e/assets-v1/780ff2b1-4449-4c42-8ab5-876ed53681e4/vu-IMG-20260811-WA0140.jpg" alt="Victoria University student speaking at a university event" loading="lazy"></div>
-<div class="vu-why-copy"><span class="vu-eyebrow dark">WHY CHOOSE US</span><h2>What Makes VU Special</h2><p class="vu-lead">We're the University of YOU — affordable, flexible, industry connected, and built for the intelligent economy.</p><h3>Ready for the Future</h3><h4>Affordable, world-class education built around you.</h4><p>World-class courses at minimal cost, making authentic education accessible to everyone, everywhere.</p><a class="text-link" href="https://victoriaug.live/about-vu" target="_blank" rel="noopener">Discover Victoria University ↗</a></div>
-</section>
-<section class="vu-benefits">
-<article><span>01</span><h3>Work placements & industry partnerships</h3><p>Local and international experience that unlocks endless career possibilities.</p></article>
-<article><span>02</span><h3>Trimester system</h3><p>One module a month, smaller classes and focused learning.</p></article>
-<article><span>03</span><h3>Career readiness & employability</h3><p>Stand out and graduate ready for the world of work.</p></article>
-<article><span>04</span><h3>Flexible course delivery</h3><p>In-person and online classes. Never compromise on your education.</p></article>
-</section>
-
-<section class="card programme-explorer" id="courses" style="display:none"><div class="selection-screen-inner"><div class="selection-screen-top"><strong>Victoria University · Programme Explorer</strong><button type="button" class="screen-back" onclick="closeProgrammeExplorer()">← Back to home</button></div>
-<div class="programme-heading"><div><span class="vu-eyebrow dark">YOUR NEXT CHAPTER STARTS HERE</span><h2>Explore Victoria University Programmes</h2></div><span class="programme-count" id="programmeCount" aria-live="polite">Choose a study category</span></div>
-<p class="small">Start by choosing the type of study you are interested in. Then select an academic sector to see its available programmes.</p>
-<div id="categoryStage">
-  <h3 class="explorer-subtitle">1. Choose your study category</h3>
-  <div class="category-grid" id="categoryGrid"></div>
-</div>
-<div id="sectorStage" style="display:none">
-  <button type="button" class="explorer-back" id="backToCategories">← All study categories</button>
-  <h3 class="explorer-subtitle" id="sectorHeading">2. Choose your area of study</h3>
-  <div class="sector-grid" id="sectorGrid"></div>
-</div>
-<div id="programmeStage" style="display:none">
-  <button type="button" class="explorer-back" id="backToSectors">← All areas of study</button>
-  <div class="programme-heading"><h3 class="explorer-subtitle" id="programmeHeading">3. Available programmes</h3><span class="programme-count" id="programmeCountInner"></span></div>
-  <p class="small">Select a programme to read its details and entry information. Confirm current requirements and fees with VU Admissions.</p>
-  <input class="search" id="search" placeholder="Search within these programmes...">
-  <div class="grid" id="courseGrid"></div>
-</div>
-</div>
-</section>
-<section class="vu-ai-section">
-<div class="vu-section-title"><span class="vu-eyebrow dark">AI POWERED LEARNING</span><h2>Victoria University leads Uganda's digital transformation.</h2><p>VU's programmes, platforms and partners are built for the intelligent economy.</p></div>
-<div class="vu-ai-cards">
-<a href="https://victoriaug.live/ai/career-match" target="_blank" rel="noopener"><span>AI · PROGRAMME ADVISOR</span><h3>Find My Programme</h3><p>Answer a few questions and discover VU programme matches for your interests.</p><b>Try Programme Advisor →</b></a>
-<a href="https://victoriaug.live/career-blueprint" target="_blank" rel="noopener"><span>AI · CAREER BLUEPRINT</span><h3>Discover Your Career Path</h3><p>Explore career paths and the VU programmes that can help you pursue them.</p><b>Build My Career Blueprint →</b></a>
-<a href="https://vuai.space/" target="_blank" rel="noopener"><span>VU AI NEXUS</span><h3>Explore AI Learning</h3><p>Discover AI learning opportunities and digital skills resources from VU.</p><b>Explore AI Nexus →</b></a>
-</div></section>
-<section class="vu-block">
-<div class="vu-section-title"><span class="vu-eyebrow dark">THE BLOCK MODEL</span><h2>Focused learning, faster mastery.</h2></div>
-<div class="vu-block-grid">
-<article><img src="https://victoriaug.live/__l5e/assets-v1/f8ccf185-ed4e-4538-bd85-92fc4868487d/vu-IMG-20260811-WA0062.jpg" alt="Victoria University students working together in a computer lab" loading="lazy"><div><h3>Trimester System</h3><p>Three intensive learning blocks per year, with focused paths towards graduation.</p></div></article>
-<article><img src="https://victoriaug.live/__l5e/assets-v1/2fc0cf6c-f554-440b-bfa8-d74061a14da5/vu-IMG-20260811-WA0116.jpg" alt="Victoria University students collaborating" loading="lazy"><div><h3>Small Class Sizes</h3><p>Personalized attention from faculty who know your name and your goals.</p></div></article>
-<article><img src="https://victoriaug.live/__l5e/assets-v1/72c7ced1-0e2b-4934-8c28-a924fee80bc0/vu-IMG-20260811-WA0144.jpg" alt="Students participating in a Victoria University learning event" loading="lazy"><div><h3>One Module at a Time</h3><p>Deep focus. Master one subject at a time instead of juggling many.</p></div></article>
-</div></section>
-<section class="vu-life" id="vu-life">
-<div class="vu-section-title"><span class="vu-eyebrow">LIFE AT VICTORIA</span><h2>A Global University for the Next Generation.</h2><p>Higher education goes beyond traditional classrooms. VU blends global perspectives, modern technology and real-world relevance to prepare students for tomorrow.</p><a class="gold-btn" href="https://victoriaug.live/students" target="_blank" rel="noopener">Explore Student Life ↗</a></div>
-<div class="vu-life-grid">
-<figure class="life-large"><img src="https://victoriaug.live/__l5e/assets-v1/13ce79c4-28bc-452b-b100-ce091ee80763/vu-IMG-20260811-WA0095.jpg" alt="Victoria University leadership addressing students in Kampala" loading="lazy"><figcaption><b>Campus Hall · Kampala</b><span>Where leadership, faculty and students meet.</span></figcaption></figure>
-<figure><img src="https://victoriaug.live/__l5e/assets-v1/1e19b0ce-007d-4e52-81da-73d8f5321cf6/vu-IMG-20260811-WA0057.jpg" alt="Victoria University students studying together" loading="lazy"><figcaption><b>Collaborative Learning</b><span>Small classes. Big ideas.</span></figcaption></figure>
-<figure><img src="https://victoriaug.live/__l5e/assets-v1/ec337760-7660-48c1-b54e-4d0d80a5e937/vu-IMG-20260811-WA0064.jpg" alt="Students at Victoria University campus" loading="lazy"><figcaption><b>Campus Life</b><span>A connected campus in Kampala.</span></figcaption></figure>
-</div>
-</section>
-<section class="vu-stats"><div><strong>97%+</strong><span>Graduates rated ready for work</span></div><div><strong>50+</strong><span>Programmes and study pathways</span></div><div><strong>AI</strong><span>Digital and AI-powered learning</span></div><div><strong>Global</strong><span>International partnerships</span></div></section>
-<section class="vu-news">
-<div><span class="vu-eyebrow dark">LATEST NEWS</span><h2>Stay Updated</h2><p>The latest stories, updates and events from Victoria University.</p></div>
-<div class="vu-news-list"><a href="https://victoriaug.live/news" target="_blank" rel="noopener"><span>12 JAN 2026 · CAREERS</span><b>Job Advertisements</b><small>Read the latest career announcements →</small></a><a href="https://victoriaug.live/news" target="_blank" rel="noopener"><span>26 NOV 2025 · CAREERS</span><b>Field Attachment Coordinators Needed</b><small>Read more →</small></a><a href="https://victoriaug.live/news" target="_blank" rel="noopener"><span>06 OCT 2025 · EVENTS</span><b>Our Bright Minds Set to Compete in the University Quiz</b><small>Read more →</small></a><a href="https://victoriaug.live/news" target="_blank" rel="noopener"><span>03 OCT 2025 · GRADUATION</span><b>Graduates to be Honoured at Grand Ceremony</b><small>Read more →</small></a><a class="all-news" href="https://victoriaug.live/news" target="_blank" rel="noopener">View all news & events ↗</a></div>
-</section>
-<section class="vu-contact-band" id="contact"><div><span class="vu-eyebrow">NEED MORE INFORMATION?</span><h2>Take the next step in your academic journey.</h2><p>Need guidance exploring programmes or preparing your application? Davis is available to help.</p></div><a href="https://wa.me/256731046756" target="_blank" rel="noopener">Talk to Davis on WhatsApp ↗</a></section>
-
-
-<section class="card" id="apply" style="display:none"><div class="application-screen-inner"><div class="application-screen-top"><strong>Victoria University · Application Assistance</strong><button type="button" class="screen-back" onclick="closeApplication()">← Back to programme</button></div>
-<h2 class="application-screen-title">Start Your Application</h2>
-<p class="small">Selected programme: <b id="selectedCourse">No course selected yet</b></p><p class="small">Complete the guided application steps below. Your selected programme will already be filled in.</p><div class="required-note"><b>Fields marked with *</b> are mandatory and must be completed before submitting.</div>
-<div class="application-progress" id="applicationProgress" aria-live="polite">
- <div class="application-progress-top"><span>Application completion</span><span id="applicationProgressText">0% complete</span></div>
- <div class="application-progress-track"><div class="application-progress-fill" id="applicationProgressFill"></div></div>
- <div class="application-stages"><div class="application-stage active" data-stage="0">1. Student Photo</div><div class="application-stage" data-stage="1">2. Basic Information</div><div class="application-stage" data-stage="2">3. Bio Data</div><div class="application-stage" data-stage="3">4. Education</div><div class="application-stage" data-stage="4">5. Documents</div></div>
-</div>
-<div class="file-guidance"><b>Document submission:</b> Select your documents here so the application checklist can be completed. To keep submissions working on the free Formspree tier, this form sends your details first; after successful submission, use the WhatsApp button to send the actual files to Davis with your application reference. Each file must be 25 MB or smaller. You can attach up to 7 academic documents and up to 2 passport photographs.</div>
-<form action="https://formspree.io/f/mnpnroej" method="POST" enctype="multipart/form-data" id="applicationForm">
-<input type="hidden" name="assisted_by" value="Davis Ssemakula">
-<input type="hidden" name="service" value="Victoria University application assistance">\n<input type="hidden" name="application_reference" id="applicationReferenceField" value="">
-<label class="required">Title</label><select name="title" required><option value="">Select title</option><option>Mr</option><option>Mrs</option><option>Ms</option></select>
-<label class="required">Full Name</label><input name="full_name" type="text" required>
-<label class="required">Phone / WhatsApp</label><input name="phone" type="tel" required>
-<label class="required">Email</label><input name="email" type="email" required>
-<label class="required">Nationality</label><input name="nationality" type="text" placeholder="e.g. Ugandan" required>
-<label class="required">Country of Residence</label><input name="residence_country" type="text" placeholder="e.g. Uganda" required>
-<label class="required">Physical Address</label><input name="physical_address" type="text" placeholder="Village / Town / Street" required>
-<label class="required">Home District / State</label><input name="home_district" type="text" placeholder="e.g. Mukono" required>
-<label>Profile Photo</label><input name="profile_photo" type="file" accept="image/jpeg,image/png,image/jpg">
-<p class="small">Upload a clear passport-style photo (JPG or PNG).</p>
-<label class="required">Programme</label><input id="programme" name="programme" type="text" required>
-<label class="required">Academic Documents</label><input name="academic_documents" type="file" accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/jpg" multiple required><label class="required">National ID or Passport bio-data page</label><input name="identity_document" type="file" accept="application/pdf,image/jpeg,image/png" required><label class="required">Birth Certificate</label><input name="birth_certificate" type="file" accept="application/pdf,image/jpeg,image/png" required><label>Two recent passport-size photographs</label><input name="passport_photos" type="file" accept="image/jpeg,image/png" multiple><label>Recommendation letter (mature-age or in-service applicants)</label><input name="recommendation_letter" type="file" accept="application/pdf,image/jpeg,image/png"><label>Motivation statement</label><textarea name="motivation_statement" placeholder="Briefly explain why you want to study this programme..."></textarea>
-<p class="small">Select certificates, transcripts, results slips or other supporting academic documents.</p>
-<label class="required">Preferred Intake</label><select name="intake" required><option value="">Select intake</option><option>March Intake</option><option>July Intake</option><option>October Intake</option><option>Other / To be confirmed</option></select>
-<label class="required">Preferred Study Session</label><select id="studySession" name="study_session" required><option value="">Select session</option><option>Day</option><option>Evening</option><option>Weekend</option><option>Online via VClass</option></select><p class="small" id="sessionHelp">Choose the study session available for your selected programme.</p>
-<label class="required">Education Level</label><select name="education_level" required><option value="">Select level</option><option>UCE / O-Level</option><option>UACE / A-Level</option><option>Certificate</option><option>Diploma</option><option>Bachelor Degree</option><option>Postgraduate qualification</option><option>Other</option></select>
-<label>Previous institution and qualification details</label><textarea name="academic_history" placeholder="Institution, qualification, year completed and grades/results..."></textarea><label>Additional Information</label><textarea name="message" placeholder="Tell Davis anything else about your application..."></textarea>
-<label style="font-weight:400"><input type="checkbox" name="consent" value="I agree to be contacted about my application" required style="width:auto;margin-right:8px">I agree to be contacted about my application.</label>
-<div class="note"><b>Important:</b> This is an independent student application assistance service. It is not the official Victoria University website. Official admission decisions and applications are handled by Victoria University. By submitting, you agree that the information and documents provided may be used to assist with your application.</div>
-<button class="submit" type="submit">Submit Application Request</button>
-<div class="success" id="success">Application request received! Davis Ssemakula will contact you.<span class="reference-number" id="successReference"></span><p class="small">Keep this reference number when following up about your application assistance request.</p></div>
+<div class="disclosure"><strong>Independent assistance notice:</strong> This is a privately operated application-assistance service managed by Davis Ssemakula. It is not the official Victoria University website, and submitting this form does not constitute admission or guarantee a place. Programme availability, entry decisions and fees must be confirmed directly with Victoria University.</div>
+<div class="layout">
+<section class="panel" id="application">
+<h2>Application assistance form</h2><p class="sub">Complete the fields below. Required fields are marked with an asterisk (*).</p>
+<form id="applicationForm" action="https://formspree.io/f/mnpnroej" method="POST">
+<input type="hidden" name="_subject" value="New Davis Admissions Assistance Request">
+<input type="hidden" name="service" value="Independent admissions application assistance">
+<div class="section-title field full">01 · Personal information</div>
+<div class="field"><label for="surname">Surname *</label><input id="surname" name="surname" autocomplete="family-name" required></div>
+<div class="field"><label for="given_name">Given name *</label><input id="given_name" name="given_name" autocomplete="given-name" required></div>
+<div class="field"><label for="other_names">Other names</label><input id="other_names" name="other_names"></div>
+<div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone_number" type="tel" placeholder="+256..." required></div>
+<div class="field"><label for="whatsapp">WhatsApp number *</label><input id="whatsapp" name="whatsapp_number" type="tel" placeholder="+256..." required><div class="hint">Include your country code, e.g. +256, +211 or +250.</div></div>
+<div class="field"><label for="email">Active email address *</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="nationality">Nationality *</label><input id="nationality" name="nationality" required></div>
+<div class="field"><label for="dob">Date of birth *</label><input id="dob" name="date_of_birth" type="date" required></div>
+<div class="field"><label for="gender">Gender *</label><select id="gender" name="gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></div>
+<div class="section-title field full">02 · Academic interests</div>
+<div class="field"><label for="level">Level of study *</label><select id="level" name="level_of_study" required><option value="">Choose level</option><option>Certificate</option><option>Diploma</option><option>Bachelor's Degree</option><option>Master's Degree</option><option>Other / Need guidance</option></select></div>
+<div class="field"><label for="course">Course of preference *</label><input id="course" name="course_of_preference" placeholder="Enter your preferred programme" required></div>
+<div class="field"><label for="qualification">Highest qualification</label><input id="qualification" name="highest_academic_qualification" placeholder="e.g. UACE, Diploma, Bachelor's"></div>
+<div class="field"><label for="institution">Previous institution</label><input id="institution" name="previous_institution"></div>
+<div class="field full"><label>Preferred study session *</label><div class="checks">
+<label><input type="checkbox" name="preferred_sessions[]" value="Day"> Day</label>
+<label><input type="checkbox" name="preferred_sessions[]" value="Evening"> Evening</label>
+<label><input type="checkbox" name="preferred_sessions[]" value="Weekend"> Weekend</label>
+<label><input type="checkbox" name="preferred_sessions[]" value="In-service"> In-service (teachers)</label>
+</div><div class="hint">Availability depends on the programme. In-service is intended for eligible teachers; final options must be confirmed with the university.</div></div>
+<div class="field full"><label for="message">Additional information (optional)</label><textarea id="message" name="additional_information" placeholder="Tell us if you need help choosing a programme or understanding entry requirements."></textarea></div>
+<div class="field full"><label class="checks"><input type="checkbox" name="consent_to_contact" value="Yes" required> I agree to be contacted about this enquiry. *</label></div>
+<p class="fine">Please do not submit passwords, payment card details or other sensitive credentials. Do not make payments based on information from this form.</p>
+<button class="primary submit" type="submit">Submit application enquiry</button>
+<div class="success" id="success" role="status" aria-live="polite"><strong>Your enquiry has been submitted.</strong><p id="successText">Thank you. Davis will follow up using the contact details you provided.</p><a id="whatsappFollowup" class="contact" target="_blank" rel="noopener">Continue on WhatsApp ↗</a></div>
 </form>
-</div></section>
-
-<section class="card about-card" id="about">
-<span class="section-kicker">PERSONAL APPLICATION GUIDANCE</span><h2>About Davis</h2>
-<p class="small">Davis Ssemakula provides independent assistance to prospective students who want guidance exploring Victoria University programmes and preparing their application information.</p>
-<div class="actions"><a class="whatsapp" href="https://wa.me/256731046756" target="_blank" rel="noopener">Contact Davis on WhatsApp</a><a class="call" href="tel:+256706279902">Call Davis</a></div>
-<p class="small">This is an independent application assistance service and is not the official Victoria University website. For official information, visit <a href="https://victoriaug.live/" target="_blank" rel="noopener">Victoria University</a>.</p>
 </section>
+<aside class="side" id="how">
+<h3>What happens next?</h3>
+<ol><li>Submit your contact and academic-interest details.</li><li>Your enquiry is sent to the admissions-assistance inbox configured for this form.</li><li>Davis follows up to discuss the programme and next steps.</li><li>Confirm official programme details, admission requirements and fees directly with Victoria University.</li></ol>
+<div id="contact"><h3>Contact Davis</h3>
+<a class="contact" href="tel:+256706279902">Call: +256 706 279 902</a>
+<a class="contact" href="https://wa.me/256731046756" target="_blank" rel="noopener">WhatsApp: +256 731 046 756</a>
+<a class="contact" href="mailto:ssemakuladavisisrael@gmail.com">ssemakuladavisisrael@gmail.com</a>
 </div>
-
-<div class="modal" id="modal"><div class="modalbox">
-<button class="close" onclick="closeModal()" aria-label="Close">×</button>
-<div class="detail-header"><div class="detail-top"><span class="back-label">← Programme information</span><button class="submit" onclick="startApplication()">Apply Now</button></div><h2 class="detail-main-title" id="modalTitle"></h2><p class="faculty" id="modalFaculty"></p></div>
-<div id="programmeDetails"></div>
-<button class="submit" onclick="startApplication()">Apply Now</button>
-</div></div>
-
-<a class="floating-whatsapp" href="https://wa.me/256731046756" target="_blank" rel="noopener" aria-label="Chat with Davis on WhatsApp"><span aria-hidden="true">◉</span> Chat with Davis</a>
-<footer>Assisted by Davis Ssemakula • Independent student application assistance</footer>
-
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h3>Study levels</h3><span class="tag">Certificate</span><span class="tag">Diploma</span><span class="tag">Bachelor's</span><span class="tag">Master's</span>
+<p>Course availability, study sessions and admission decisions are determined by the university and may change. This service provides guidance only.</p>
+</aside>
+</div>
+</main>
+<footer>© 2026 Davis Admissions Assistant · Independent admissions support · Not an official Victoria University website.</footer>
 <script>
-const programmes=[["Faculty of Science and Technology", "Bachelor of Agriculture & Rural Innovation", "BAR"], ["Faculty of Science and Technology", "Bachelor of Information Technology", "BIT"], ["Faculty of Science and Technology", "Diploma in Information Technology", "DIT"], ["Faculty of Science and Technology", "Bachelor of Industrial Art and Innovative Design", "BID"], ["Faculty of Business and Management", "Diploma in Procurement and Logistics Management", "DPL"], ["Faculty of Business and Management", "Bachelor of Procurement and Logistics Management", "BPL"], ["Faculty of Business and Management", "Bachelor of Science in International Oil and Gas Management", "BOA"], ["Faculty of Business and Management", "Bachelor of Tourism and Hospitality Management", "BTH"], ["Faculty of Business and Management", "Bachelor of Events and Hospitality Management", "BEM"], ["Faculty of Business and Management", "Bachelor of Real Estate and Property Management", "BRE"], ["Faculty of Business and Management", "Bachelor of Hotel Management and Culinary Art", "BHM"], ["Faculty of Business and Management", "Diploma in Events Management", "DEM"], ["Faculty of Business and Management", "Diploma in Tourism and Hospitality Management", "DTH"], ["Faculty of Business and Management", "Diploma in Hotel Management and Culinary Art", "DHM"], ["Faculty of Business and Management", "Diploma in Real Estates and Property Management", "DRE"], ["Faculty of Business and Management", "Bachelor of Business Administration", "BBA"], ["Faculty of Business and Management", "Bachelor of International Business", "BIB"], ["Faculty of Business and Management", "Diploma in Business Administration", "DBA"], ["Faculty of Science and Technology", "Bachelor of Science in Visual Effects and Animation", "BAV"], ["Faculty of Business and Management", "Bachelor of Arts in Human Resource Management", "BHR"], ["Faculty of Science and Technology", "Diploma in Visual Effects and Animation", "DAV"], ["Faculty of Business and Management", "Bachelor of Business Administration- Accounting and Finance", "BAF"], ["Faculty of Science and Technology", "Bachelor of Science in Computer Science", "BCS"], ["Faculty of Humanities and Social Sciences", "Bachelor of Social Work and Social Administration", "BSW"], ["Faculty of Humanities and Social Sciences", "Bachelor of Public Administration and Management", "BPA"], ["Faculty of Humanities and Social Sciences", "Bachelor of Arts in Journalism and Media Studies", "BJM"], ["Faculty of Humanities and Social Sciences", "Bachelor of Arts in International Relations and Diplomatic Studies", "BIR"], ["Faculty of Humanities and Social Sciences", "Bachelor of Guidance and Counselling", "BGC"], ["Faculty of Humanities and Social Sciences", "Diploma in Social Work and Social Administration", "DSW"], ["Faculty of Humanities and Social Sciences", "Diploma in International Relations and Diplomatic Studies", "DIR"], ["School of Law", "Bachelor of Laws", "LLB"], ["Faculty of Health Sciences", "Bachelor of Nursing Science (Direct)", "BNS"], ["Faculty of Health Sciences", "Bachelor of Midwifery Science (Top Up)", "BMS"], ["Faculty of Health Sciences", "Bachelor of Nursing Science (Top Up)", "BNT"], ["Faculty of Health Sciences", "Bachelor of Science in Public Health", "BPH"], ["Faculty of Science and Technology", "Bachelor of Science in Software Engineering", "BSF"], ["Faculty of Business and Management", "Diploma in Human Resource Management", "DHR"], ["Faculty of Health Sciences", "Bachelor of Pharmacy", "BPC"], ["Faculty of Health Sciences", "Bachelor of Science in Human Nutrition and Dietetics", "BND"], ["Faculty of Science and Technology", "Diploma In Agriculture & Rural Innovation", "DAR"], ["Faculty of Business and Management", "Bachelor Of Science In Energy Economics And Finance", "BEF"], ["Faculty of Humanities and Social Sciences", "Diploma in Journalism and Media Studies", "DJM"], ["Institute of Education and Life-Long Learning", "Bachelor of Science in Education", "BSE"], ["Faculty of Humanities and Social Sciences", "Bachelor Of Arts In Music And Dance", "BMD"], ["Faculty of Humanities and Social Sciences", "Diploma In Music", "DMD"], ["Faculty of Humanities and Social Sciences", "Bachelor Of Film, Tv Production And Digital Media", "BFT"], ["Faculty of Science and Technology", "Bachelor Of Science In Cyber Security And Digital Forensics", "BCD"], ["Faculty of Science and Technology", "Bachelor Of Science In Artificial Intelligence And Data Science", "BAD"], ["Institute of Education and Life-Long Learning", "Bachelor Of Arts In Education-Inservice", "BAI"], ["Institute of Education and Life-Long Learning", "Bachelor Of Early Childhood Education (Inservice)", "BEI"], ["Institute of Education and Life-Long Learning", "Bachelor of Science in Education (Inservice)", "BSI"], ["Institute of Education and Life-Long Learning", "Bachelor of Early Childhood Education", "BEC"], ["Institute of Education and Life-Long Learning", "Bachelor Of Education-Primary", "BPE"], ["Institute of Education and Life-Long Learning", "Bachelor Of Education-Primary (Inservice)", "BPS"], ["Institute of Education and Life-Long Learning", "Bachelor of Arts in Education", "BAE"], ["Faculty of Science and Technology", "Bachelor of Science in Business Computing and Data Analytics", "BBC"]];
-programmes.push(...[["Faculty of Business and Management","Master of Business Administration Marketing","MBM","Postgraduate"],["Faculty of Business and Management","Master of Monitoring and Evaluation","MME","Postgraduate"],["Faculty of Business and Management","Post Graduate Diploma in Monitoring and Evaluation","PME","Postgraduate"],["Faculty of Business and Management","Master of Science in Project Management","MPM","Postgraduate"],["Faculty of Business and Management","Master of Business Administration in International Oil and Gas Management","MOA","Postgraduate"],["Faculty of Business and Management","Postgraduate Diploma in Project Management","PPM","Postgraduate"],["Faculty of Business and Management","Master of Business Administration Generic","MBA","Postgraduate"],["Faculty of Business and Management","Master of Business Administration Real Estates and Property Management","MRE","Postgraduate"],["Faculty of Business and Management","Master of Business Administration Human Resource Management","MHR","Postgraduate"],["Faculty of Business and Management","Master of Business Administration Accounting and Finance","MAF","Postgraduate"],["Faculty of Health Sciences","Master of Science in Public Health","MPH","Postgraduate"],["Faculty of Health Sciences","Post Graduate Diploma in Nutrition and Leadership","PGN","Postgraduate"],["Faculty of Health Sciences","Master of Science in Health Service Management","MHS","Postgraduate"],["Faculty of Health Sciences","Master of Science in Global Health Nutrition","MGN","Postgraduate"],["Faculty of Health Sciences","Masters of Science in Sexual and Reproductive Health","MSH","Postgraduate"],["School of Law","Masters of Law in Media, Mass Communication and Journalism","LMM","Postgraduate"],["School of Law","Masters of Law in Natural Resources Law","LMN","Postgraduate"],["School of Law","Masters of Law in Sports and Entertainment Law","LMS","Postgraduate"],["School of Law","Masters of Law General","LLM","Postgraduate"],["School of Law","Masters of Law in Criminology, Penology and Criminal Justice","LMC","Postgraduate"],["School of Law","Masters of Law in Construction and Engineering Law","LME","Postgraduate"],["Faculty of Science and Technology","Master of Science in Health, Safety and Environmental Management","MHE","Postgraduate"],["Faculty of Science and Technology","Master of Science in Big Data Analytics","MBD","Postgraduate"],["Faculty of Science and Technology","Master of Science in Computer Science","MCS","Postgraduate"],["Faculty of Science and Technology","Master of Science in Cyber Security","MCB","Postgraduate"],["Faculty of Science and Technology","Master of Science in Block Chain and Financial Technologies","MBC","Postgraduate"],["Faculty of Science and Technology","Master of Science in Information Technology","MIT","Postgraduate"],["Institute of Education and Life-Long Learning","Postgraduate Diploma in Higher Education","PHE","Postgraduate"],["Institute of Education and Life-Long Learning","Master of Educational Administration and Management","MED","Postgraduate"],["Institute of Education and Life-Long Learning","Post Graduate Diploma in Education","PDE","Postgraduate"],["Faculty of Humanities and Social Sciences","Master of Arts in Peace, Human Rights and Development","MPD","Postgraduate"],["Faculty of Humanities and Social Sciences","Master of Arts in Mass Communication","MMC","Postgraduate"],["Faculty of Humanities and Social Sciences","Master in Diplomacy and Global Studies","MDG","Postgraduate"],["Faculty of Humanities and Social Sciences","Master of Arts in Public Administration and Management","MPA","Postgraduate"],["Institute of Advanced Technical Studies","Certificate in Tourism and Hospitality Management","CTH","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Information and Communication Technology","NIT","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Library and Information Science","CLI","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Social Work and Social Administration","CSW","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Clearing and Forwarding","CCF","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in CCTV Installation and Surveillance Systems","CTV","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Journalism and Media Studies","CJM","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Secretarial and Office Management","NCS","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Human Resource Management","NHR","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Early Childhood Education","CEC","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Public Administration and Management","CPA","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Cosmetology and Beauty Therapy","NCB","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Procurement and Logistics Management","CPM","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Computer Repair and Maintenance","NCR","Academic Upgrading"],["Institute of Advanced Technical Studies","Professional Certificate in Software Engineering","CSF","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Accounting and Finance","NAF","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Business Administration","CBA","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Digital Marketing","NCM","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Hotel Management and Institutional Catering","CHI","Academic Upgrading"],["Institute of Advanced Technical Studies","Certificate in Records and Information Management","CRM","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Guidance and Counselling","CGC","Academic Upgrading"],["Institute of Advanced Technical Studies","National Certificate in Agriculture","NCA","Academic Upgrading"],["Faculty of Humanities and Social Sciences","Higher Education Certificate (HEC) General","HEG","Academic Upgrading"],["Faculty of Health Sciences","Higher Education Certificate in Biological Sciences","HEB","Academic Upgrading"],["Faculty of Science and Technology","Higher Education Certificate Physical Sciences","HEP","Academic Upgrading"],["Institute of Education and Life-Long Learning","Higher Education Certificate General","HET","Academic Upgrading"],["Institute of Education and Life-Long Learning","Higher Education Certificate Evening","HEE","Academic Upgrading"],["Language Centre","Certificate in Chinese Proficiency","CCP","Short Courses"],["Language Centre","Certificate in English Proficiency","CEP","Short Courses"],["Language Centre","Certificate in French Proficiency","CFP","Short Courses"],["Language Centre","Certificate in German Proficiency","CGP","Short Courses"],["Language Centre","Certificate in Kiswahili Proficiency","CKP","Short Courses"]]);
-const details={"BNS": {"duration": "4 years", "summary": "A professional nursing degree focused on nursing knowledge, clinical practice, critical thinking, ethics and patient care.", "requirements": "Victoria University states that direct entry considers UCE credits including English, Mathematics, Biology and Chemistry, plus UACE/equivalent requirements. Final eligibility is determined by the university."}, "BNT": {"duration": "2.5 years", "summary": "A Bachelor of Nursing Science top-up programme for eligible nursing diploma holders.", "requirements": "Victoria University lists diploma/registration and other qualification requirements; applicants should have their qualifications verified."}, "BPH": {"duration": "3 years", "summary": "A public-health degree covering health promotion, disease prevention and population health.", "requirements": "Victoria University lists relevant UCE/UACE or equivalent science requirements. Final eligibility is determined by the university."}, "BBA": {"duration": "3 years", "summary": "Business administration studies covering management and business practice.", "requirements": "Victoria University lists at least five UCE credits and two relevant UACE principal passes or equivalent for direct entry."}, "LLB": {"duration": "4 years", "summary": "A Bachelor of Laws programme covering legal knowledge and professional foundations.", "requirements": "Victoria University lists UCE English requirements and two UACE principal passes or equivalent for direct entry."}, "BSE": {"duration": "3 years", "summary": "A Bachelor of Science in Education programme combining science/education knowledge and teaching skills.", "requirements": "Victoria University lists UACE or equivalent with relevant principal passes, with related diploma pathways also available."}, "HEB": {"duration": "8 months", "summary": "A bridging programme designed to prepare eligible students for health-science undergraduate study.", "requirements": "Victoria University describes it as a pathway for A-level graduates, foreign students and eligible post-O-level health/biological-science backgrounds."}};
-const grid=document.getElementById('courseGrid'), search=document.getElementById('search');
-let current=null, levelFilter='All', facultyFilter='All';
-const explorer=document.getElementById('courses');
-const categoryGrid=document.getElementById('categoryGrid'),sectorGrid=document.getElementById('sectorGrid');
-const categoryStage=document.getElementById('categoryStage'),sectorStage=document.getElementById('sectorStage'),programmeStage=document.getElementById('programmeStage');
-const levelDescriptions={
- 'Undergraduate':'Bachelor’s degrees and undergraduate diplomas.',
- 'Postgraduate':'Advanced study for graduates and qualified professionals.',
- 'Academic Upgrading':'Academic pathway and upgrading programmes.',
- 'Short Courses':'Short-term, continuing and professional learning.'
-};
-const vuCrest='https://www.yellow.ug/img/ug/k/1710920149-25-victoria-university-vu.jpg';
-const vuImages={
- science:'https://victoriaug.live/__l5e/assets-v1/780ff2b1-4449-4c42-8ab5-876ed53681e4/vu-IMG-20260811-WA0140.jpg',
- business:'https://victoriaug.live/__l5e/assets-v1/f8ccf185-ed4e-4538-bd85-92fc4868487d/vu-IMG-20260811-WA0062.jpg',
- health:'https://victoriaug.live/__l5e/assets-v1/72c7ced1-0e2b-4934-8c28-a924fee80bc0/vu-IMG-20260811-WA0144.jpg',
- humanities:'https://victoriaug.live/__l5e/assets-v1/2fc0cf6c-f554-440b-bfa8-d74061a14da5/vu-IMG-20260811-WA0116.jpg',
- education:'https://victoriaug.live/__l5e/assets-v1/1e19b0ce-007d-4e52-81da-73d8f5321cf6/vu-IMG-20260811-WA0057.jpg',
- technical:'https://victoriaug.live/__l5e/assets-v1/ec337760-7660-48c1-b54e-4d0d80a5e937/vu-IMG-20260811-WA0064.jpg',
- languages:'https://victoriaug.live/__l5e/assets-v1/13ce79c4-28bc-452b-b100-ce091ee80763/vu-IMG-20260811-WA0095.jpg'
-};
-function imageForSector(sector){
- const f=String(sector).toLowerCase();
- if(f.includes('health'))return vuImages.health;
- if(f.includes('business')||f.includes('management'))return vuImages.business;
- if(f.includes('science')||f.includes('technology'))return vuImages.science;
- if(f.includes('humanities')||f.includes('social'))return vuImages.humanities;
- if(f.includes('education'))return vuImages.education;
- if(f.includes('law'))return vuImages.humanities;
- if(f.includes('technical'))return vuImages.technical;
- if(f.includes('language'))return vuImages.languages;
- return vuImages.education;
-}
-function imageForProgramme(p){
- const n=String(p[1]||'').toLowerCase(), code=String(p[2]||'').toUpperCase();
- const has=(re)=>re.test(n)||re.test(code);
- // Course-subject images use direct image files rather than generic faculty pictures.
- if(has(/nursing|midwifery|\bBNS\b|\bBNT\b|\bBMS\b/i)) return 'https://www.opencolleges.edu.au/cdn/shop/articles/diploma-nurse_filler_1_ce636d49-5d25-46ec-88f2-aa1b8d030c68.jpg?v=1756258484&width=1500';
- if(has(/pharmacy|\bBPC\b/i)) return 'https://images.ctfassets.net/pd93ncj37qbf/6405rUmANpwxd4MkNbzChC/68a7c74e0c16566d6f57adf70368cd6b/pharmacy_casestudy.jpg';
- if(has(/public health|global health|nutrition|health service|biological sciences|\bMPH\b|\bBPH\b|\bBND\b|\bMHS\b|\bMGN\b|\bMSH\b|\bHEB\b/i)) return 'https://www.opencolleges.edu.au/cdn/shop/articles/diploma-nurse_filler_1_ce636d49-5d25-46ec-88f2-aa1b8d030c68.jpg?v=1756258484&width=1500';
- if(has(/agriculture|rural innovation|\bNCA\b|\bBAR\b|\bDAR\b/i)) return 'https://yale-threesixty.transforms.svdcdn.com/production/9K5B1077_RIPE_web.jpg?auto=format&dm=1740245165&fit=clip&h=1500&q=80&s=ee6ac7e0e4c8fb39f0c5987dcec07a4a&w=1500';
- if(has(/law|\bLLB\b|\bLLM\b|\bLM[A-Z]\b/i)) return 'https://d2di5o2d0ilx7p.cloudfront.net/school-banners/school-law/01.jpg';
- if(has(/information technology|computer science|software|cyber|artificial intelligence|data science|computing|block chain|\bICT\b|computer repair|\bBIT\b|\bDIT\b|\bBCS\b|\bBCD\b|\bBAD\b|\bBSF\b|\bBBC\b|\bMCS\b|\bMCB\b|\bMBD\b|\bMBC\b|\bMIT\b|\bNIT\b|\bNCR\b|\bCSF\b/i)) return 'https://ramad.bog.ge/s3/offershub/images/d35c5050-1877-4340-8a9b-4d15df391bf9.png';
- if(has(/business|accounting|finance|procurement|logistics|economics|real estate|property|marketing|human resource|entrepreneurship|\bMBA\b|\bBAF\b|\bBBA\b|\bBEF\b|\bNAF\b|\bCBA\b|\bCPM\b|\bDPL\b|\bBPL\b|\bMBM\b|\bMAF\b|\bMHR\b/i)) return 'https://research.com/resized/uploads/4e2b0edc6a072e3e8df2064e13dc31b9_341f25d053.webp?format=large';
- if(has(/tourism|hospitality|hotel|culinary|events|clearing and forwarding|\bCTH\b|\bBTH\b|\bBEM\b|\bBHM\b|\bDTH\b|\bDHM\b|\bDEM\b|\bCCF\b|\bCHI\b/i)) return 'https://cache.marriott.com/is/image/marriotts7prod/lc-tyolc-kitchen-at-all-day-16487%3AClassic-Hor?fit=constrain&wid=1200';
- if(has(/education|teaching|early childhood|primary|pedagogy|higher education|\bBSE\b|\bBAE\b|\bBAI\b|\bBEI\b|\bBSI\b|\bBEC\b|\bBPE\b|\bBPS\b|\bPHE\b|\bPDE\b|\bCEC\b|\bHET\b|\bHEE\b/i)) return 'https://www.livehindustan.com/lh-img/smart/img/2026/01/13/1200x900/Bihar_Teacher_1768286291496_1768286295526.png';
- if(has(/journalism|media|communication|film|TV production|digital media|visual effects|animation|\bDJM\b|\bBJM\b|\bBFT\b|\bBAV\b|\bDAV\b|\bMMC\b/i)) return 'https://www.gct-int.org/img/media-project.jpg';
- if(has(/music|dance|sound|\bBMD\b|\bDMD\b/i)) return vuImages.humanities;
- if(has(/social work|counselling|guidance|peace|human rights|diplomacy|international relations|public administration|governance|library|records|secretarial|\bCSW\b|\bCGC\b|\bHEG\b|\bCPA\b|\bCLI\b|\bCRM\b|\bNCS\b|\bMPD\b|\bMDG\b|\bMPA\b|\bBPA\b|\bBSW\b/i)) return 'https://www.communitywork.org.au/sites/default/files/styles/max_1300x1300/public/images/iStock-874799582.jpg.webp?itok=dC7nuVAh';
- if(has(/beauty|cosmetology/i)) return vuImages.technical;
- return imageForSector(p[0]);
-}
-function imageForLevel(level){
- if(level==='Postgraduate')return vuImages.business;
- if(level==='Academic Upgrading')return vuImages.technical;
- if(level==='Short Courses')return vuImages.languages;
- return vuImages.science;
-}
-function openExplorer(level='All'){
- explorer.style.display='block';
- explorer.classList.add('programme-selection-screen');
- document.body.classList.add('view-open');
- categoryStage.style.display=level==='All'?'block':'none';
- sectorStage.style.display='none';programmeStage.style.display='none';
- levelFilter=level;facultyFilter='All';
- if(level!=='All') showSectors();
- window.scrollTo(0,0);
- history.replaceState({view:'programmes'},'',location.pathname+location.search+'#programmes');
-}
-function closeProgrammeExplorer(){
- explorer.style.display='none';
- explorer.classList.remove('programme-selection-screen');
- document.body.classList.remove('view-open');
- history.replaceState(null,'',location.pathname+location.search);
- window.scrollTo(0,0);
-}
-document.querySelectorAll('.open-programme-explorer').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openExplorer('All');}));
-document.querySelectorAll('a[href="#courses"]:not(.open-programme-explorer):not([data-study-level])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openExplorer('All');}));
-document.querySelectorAll('[data-study-level]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openExplorer(a.dataset.studyLevel);}));
-document.getElementById('backToCategories').addEventListener('click',()=>openExplorer('All'));
-document.getElementById('backToSectors').addEventListener('click',()=>showSectors());
-function buildCategories(){
- categoryGrid.innerHTML='';
- Object.entries(levelDescriptions).forEach(([level,description])=>{
-  const count=programmes.filter(p=>(p[3]||'Undergraduate')===level).length;
-  const card=document.createElement('button');card.type='button';card.className='category-choice';
-  card.innerHTML='<img src="'+imageForLevel(level)+'" alt="Victoria University '+level+' students and learning environment" loading="lazy"><div class="explorer-card-top"><span>VICTORIA UNIVERSITY</span><span class="vu-badge-crop"><img src="'+vuCrest+'" alt="VU crest" loading="lazy"></span></div><strong>'+level+'</strong><span>'+description+'</span><em>'+count+' programme'+(count===1?'':'s')+'</em>';
-  card.addEventListener('click',()=>{levelFilter=level;showSectors();});
-  categoryGrid.appendChild(card);
- });
-}
-function showSectors(){
- categoryStage.style.display='none';sectorStage.style.display='block';programmeStage.style.display='none';
- document.getElementById('sectorHeading').textContent='2. Choose an area of study — '+levelFilter;
- sectorGrid.innerHTML='';
- const matches=programmes.filter(p=>(p[3]||'Undergraduate')===levelFilter);
- const sectors=[...new Set(matches.map(p=>p[0]))].sort();
- if(!sectors.length){sectorGrid.innerHTML='<p class="small">No programmes are currently listed in this category. Please contact VU Admissions for guidance.</p>';return;}
- sectors.forEach(sector=>{
-  const count=matches.filter(p=>p[0]===sector).length;
-  const card=document.createElement('button');card.type='button';card.className='sector-choice';
-  card.innerHTML='<img src="'+imageForSector(sector)+'" alt="'+sector+' at Victoria University" loading="lazy"><div class="explorer-card-top"><span>VU · '+levelFilter.toUpperCase()+'</span><span class="vu-badge-crop"><img src="'+vuCrest+'" alt="VU crest" loading="lazy"></span></div><strong>'+sector+'</strong><span>Explore programmes in this area</span><em>'+count+' programme'+(count===1?'':'s')+'</em>';
-  card.addEventListener('click',()=>showProgrammes(sector));
-  sectorGrid.appendChild(card);
- });
-}
-function showProgrammes(sector){
- facultyFilter=sector;sectorStage.style.display='none';programmeStage.style.display='block';
- document.getElementById('programmeHeading').textContent='3. '+sector+' programmes';
- search.value='';render();
-}
-function render(){
- const q=search.value.toLowerCase().trim();
- grid.innerHTML='';
- const matches=programmes.filter(p=>(facultyFilter==='All'||p[0]===facultyFilter)&&(levelFilter==='All'||(p[3]||'Undergraduate')===levelFilter)&&p[1].toLowerCase().includes(q));
- matches.forEach(p=>{
-  const d=document.createElement('div');d.className='course';
-  d.innerHTML='<img class="course-photo" src="'+imageForProgramme(p)+'" alt="'+p[1]+' — related study and professional field" loading="lazy"><div class="explorer-card-top"><span>VICTORIA UNIVERSITY</span><span class="vu-badge-crop"><img src="'+vuCrest+'" alt="VU crest" loading="lazy"></span></div><div class="course-content"><span class="code">'+p[2]+'</span><h3>'+p[1]+'</h3><div class="faculty">'+p[0]+' · '+(p[3]||'Undergraduate')+'</div><button type="button">View Programme Details →</button></div>';
-  const coursePhoto=d.querySelector('.course-photo');
-  coursePhoto.addEventListener('error',function(){
-   if(this.dataset.fallbackApplied==='true')return;
-   this.dataset.fallbackApplied='true';
-   this.src=imageForSector(p[0]);
-  });
-  d.querySelector('button').onclick=()=>openCourse(programmes.indexOf(p),p);
-  grid.appendChild(d);
- });
- const count=matches.length+' programme'+(matches.length===1?'':'s')+' found';
- document.getElementById('programmeCount').textContent=count;
- document.getElementById('programmeCountInner').textContent=count;
-}
-search.addEventListener('input',render);
-buildCategories();
-const programmeInfo={
-BIT:{slug:"bit",about:"A practical information technology degree covering computing systems, software, networks and digital services.",study:["Computer Fundamentals & Hardware","Programming (Python/JavaScript)","Networking & Systems Administration","Database Management","Web & Mobile Development","Cybersecurity Fundamentals","Cloud & Virtualisation","IT Project Management"],outcomes:["Systems Administrator","Network Engineer","IT Support Specialist","Web Developer","Cloud Support Engineer","IT Consultant"],fees:["UGX 1,200,000 per trimester","UGX 3,600,000 per year","USD 1,400 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BPH:{slug:"bph",about:"A public-health degree focused on disease prevention, health promotion and improving the health of communities and populations.",study:["Anatomy & Physiology","Introduction to Public Health","Epidemiology","Biostatistics","Health Promotion & Education","Environmental & Occupational Health","Community Health Practice","Health Systems Management"],outcomes:["Public Health Officer","Health Administrator","NGO Health Worker","Community Health Practitioner","Health Data Analyst","Programme Officer"],fees:["UGX 1,100,000 per trimester","UGX 3,300,000 per year","USD 1,200 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BBA:{slug:"bba",about:"A business degree that develops knowledge and skills in managing organisations, people, finance and business operations.",study:["Principles of Management","Financial Accounting","Business Law","Marketing Management","Microeconomics & Macroeconomics","Human Resource Management","Entrepreneurship & Innovation","Strategic Management"],outcomes:["General Manager","Entrepreneur","Business Consultant","Banker / Relationship Officer","Operations Manager","Business Development Lead"],fees:["UGX 1,100,000 per trimester","UGX 3,300,000 per year","USD 1,200 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BAF:{slug:"baf",about:"A business administration pathway specialising in accounting, finance, financial decision-making and reporting.",study:["Financial Accounting","Management Accounting","Taxation (Uganda)","Auditing & Assurance","Corporate Finance","Investment Analysis & Portfolio Management","Financial Law & Regulation","Business Analytics"],outcomes:["Accountant","Financial Analyst","Auditor","Tax Consultant","Treasury Manager","Finance Manager"],fees:["UGX 1,100,000 per trimester","UGX 3,300,000 per year","USD 1,200 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BCS:{slug:"bcs",about:"A computer science degree covering software, algorithms, computing systems and emerging technologies.",study:["Programming Fundamentals (Python, Java)","Data Structures & Algorithms","Database Systems","Web Development","Computer Networks & Security","Software Engineering","AI & Machine Learning","Cloud Computing & DevOps"],outcomes:["Software Developer","Data Analyst","IT Manager","Systems Analyst","AI / Machine Learning Engineer","Cloud Engineer"],fees:["UGX 1,200,000 per trimester","UGX 3,600,000 per year","USD 1,400 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-DIT:{slug:"dit",about:"A diploma introducing essential information technology skills and providing a pathway to further IT study.",study:["Computer Fundamentals","Programming Basics","Networking Essentials","Database Fundamentals","Web Design","Operating Systems","IT Support","IT Project"],outcomes:["IT Support Technician","Junior Web Developer","Network Technician","Data Entry Analyst","PC & Systems Technician","Progression to BIT / BCS"],fees:["UGX 700,000 per trimester","UGX 2,100,000 per year","USD 800 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BPA:{slug:"bpa",about:"A programme focused on public administration, governance, policy and management of public institutions.",study:["Foundations of Public Administration","Public Policy Analysis","Governance & Democracy","Public Finance & Budgeting","Administrative Law","Development Administration","Leadership & Management","Ethics in Public Service"],outcomes:["Government Officer","Policy Analyst","District / Sub-county Officer","Administrator","Civil Servant","Development Practitioner"],fees:["UGX 900,000 per trimester","UGX 2,700,000 per year","USD 1,000 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-DBA:{slug:"dba",about:"A business diploma introducing core business functions and preparing learners for entry-level business roles or further study.",study:["Principles of Business","Business Communication","Introduction to Accounting","Business Mathematics & Statistics","Marketing Fundamentals","Human Resource Basics","Small Business Management","Business Project"],outcomes:["Office Administrator","Sales Executive","Assistant Accountant","Customer Service Lead","Business Owner","Progression to BBA"],fees:["UGX 700,000 per trimester","UGX 2,100,000 per year","USD 800 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-HEG:{slug:"heg",about:"A Higher Education Certificate designed to strengthen foundational academic skills and support progression to degree-level study.",study:["Communication Skills","Study & Research Skills","Foundations of Social Sciences","Introduction to Business","Introduction to ICT","General Mathematics","Uganda Society & Development"],outcomes:["Builds foundational academic skills","Can support progression to a suitable Bachelor's programme, subject to admission requirements"],fees:["UGX 600,000 per trimester","UGX 1,800,000 per year","USD 700 per year (international)"],application:"UGX 30,000"},
-BSW:{slug:"bsw",about:"A social work and social administration programme preparing students to support individuals, families and communities.",study:["Counselling Skills","Human Rights & Advocacy","Project Planning & Monitoring and Evaluation","Contact VU for the complete current module list"],outcomes:["Social Work Practitioner","Community Development Officer","NGO / Project Officer","Social Services Administrator"],fees:["UGX 900,000 per trimester","UGX 2,700,000 per year","USD 1,000 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BCD:{slug:"bcd",about:"A cybersecurity and digital forensics degree focused on protecting systems, investigating digital incidents and managing cyber risk.",study:["Cyber Law & Compliance","Cloud & Application Security","Contact VU for the complete current module list"],outcomes:["Security Analyst","Penetration Tester","Digital Forensics Investigator","Cybersecurity Consultant","GRC Analyst","Incident Response Engineer"],fees:["UGX 1,200,000 per trimester","UGX 3,600,000 per year","USD 1,400 per year (international)"],application:"UGX 50,000 local / USD 30 international"},
-BAE:{slug:"bae",about:"An education degree designed to develop professional knowledge and practical skills for teaching and education leadership.",study:["Contact VU for the current programme-specific course-unit list"],outcomes:["Secondary School Teacher","Head Teacher","Education Officer","Curriculum Developer","Education Consultant","Trainer / Facilitator"],fees:["UGX 900,000 per trimester","UGX 2,700,000 per year","USD 1,000 per year (international)"],application:"UGX 50,000 local / USD 30 international"}
-};
-const officialBase="https://victoriaug.live/programmes/";
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function listHtml(items){return items&&items.length?'<ul>'+items.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>':'<p>Contact VU Admissions for the current programme details.</p>';}
-function openCourse(i,p){
- current=p;
- const level=p[3]||'Undergraduate';
- const d=details[p[2]]||{};
- const info=programmeInfo[p[2]]||{};
- const officialUrl=info.slug?'https://victoriaug.live/programmes/'+encodeURIComponent(info.slug):'https://vu.ac.ug/programmes/under-graduate';
- const duration=d.duration||'Confirm the current duration with VU Admissions';
- const about=info.about||d.summary||'A programme-specific description is not currently available in this application assistant. Please consult the official Victoria University programme page for the latest description.';
- const requirements=d.requirements||'Entry requirements depend on the programme and applicant pathway. Contact Victoria University Admissions to confirm the current direct-entry, diploma-entry, mature-age or international requirements before applying.';
- const quickFacts='<div class="programme-facts"><div><span>Credential</span><strong>'+escapeHtml(level==='Undergraduate'?'Bachelor’s / Diploma programme':level)+'</strong></div><div><span>Duration</span><strong>'+escapeHtml(duration)+'</strong></div><div><span>Study options</span><strong>Confirm available modes</strong></div><div><span>Language</span><strong>English (confirm programme details)</strong></div></div>';
- const section=(id,title,body)=>'<section class="official-detail-section" id="'+id+'"><div class="official-section-kicker">VICTORIA UNIVERSITY · '+escapeHtml(p[2])+'</div><h2>'+title+'</h2>'+body+'</section>';
- const study=listHtml(info.study);
- const outcomes=listHtml(info.outcomes);
- let fees='<p>Programme-specific tuition figures are not verified for this listing. Request the current official fee structure from Victoria University before making payment.</p>';
- if(info.fees&&info.fees.length){
-   fees='<p class="official-fee-lead">Indicative fee information currently listed for guidance only. Confirm the exact amount and payment schedule with VU Admissions.</p><ul>'+info.fees.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>';
-   if(info.application)fees+='<p><b>Application fee:</b> '+escapeHtml(info.application)+'</p>';
- }
- const body=
-  '<div class="official-detail-hero"><div class="official-detail-hero-overlay"></div><div class="official-detail-hero-copy"><span class="official-detail-eyebrow">'+escapeHtml(p[0])+'</span><h1>'+escapeHtml(p[1])+'</h1><p>Programme code · '+escapeHtml(p[2])+' &nbsp; | &nbsp; '+escapeHtml(level)+'</p><div class="official-detail-actions"><button type="button" onclick="startApplication()">Apply Now</button><a href="#detail-overview">Learn More ↓</a></div></div></div>'+
-  '<div class="official-detail-content"><div class="official-detail-intro"><div><span class="official-section-kicker">STUDY AT VICTORIA UNIVERSITY</span><h2>'+escapeHtml(p[1])+'</h2><p>'+escapeHtml(about)+'</p></div>'+quickFacts+'</div>'+
-  '<nav class="official-detail-tabs" aria-label="Programme information"><a href="#detail-overview">Overview</a><a href="#detail-admission">Admission Requirements</a><a href="#detail-learning">What You Will Learn</a><a href="#detail-careers">Career Opportunities</a><a href="#detail-fees">Tuition and Fees</a></nav>'+
-  section('detail-overview','About This Programme','<p>'+escapeHtml(about)+'</p><p>Programme information is provided as a guide. For the latest approved curriculum, delivery arrangements and intake availability, check directly with Victoria University.</p>')+
-  section('detail-admission','Admission Requirements','<p>'+escapeHtml(requirements)+'</p><p>Admission is assessed by Victoria University. Applicants with international qualifications may need the relevant equivalency documentation. Confirm the exact documents and subject requirements with Admissions.</p>')+
-  section('detail-learning','What You Will Learn',study)+
-  section('detail-careers','Career Opportunities',outcomes)+
-  section('detail-fees','Tuition and Fees',fees+'<p class="official-fee-note">Fees can change and may exclude other charges. Do not make payment based only on indicative figures shown here. Obtain the current official fee structure from VU.</p>')+
-  '<section class="official-detail-cta"><span class="official-section-kicker">YOUR NEXT STEP</span><h2>Ready to begin your journey?</h2><p>Get assistance with your programme choice and application.</p><button type="button" onclick="startApplication()">Apply Now</button> <a href="'+officialUrl+'" target="_blank" rel="noopener">View official programme information ↗</a></section>'+
-  '<p class="official-assistance-disclosure">This page is part of an independent application assistance service operated by Davis Ssemakula. It is not the official Victoria University website. Programme availability, admission decisions and payable fees are determined by Victoria University.</p></div>';
- document.getElementById('modalTitle').textContent=p[1];
- document.getElementById('modalFaculty').textContent=p[0]+' • '+p[2]+' • '+level;
- document.getElementById('programmeDetails').innerHTML=body;
- document.getElementById('modal').style.display='block';
- document.body.classList.add('view-open');
- document.getElementById('modal').scrollTop=0;
- history.replaceState({view:'programme-detail',code:p[2]},'',location.pathname+location.search+'#programme-'+encodeURIComponent(p[2]));
-}
-function closeModal(){document.getElementById('modal').style.display='none'}
-const sessionAvailability={
-  // Only programmes with verified course-specific session information are restricted here.
-  // Others keep the general Day/Evening/Weekend choices until their current timetable is confirmed.
-  BMS:["Weekend"],
-  BPH:["Day","Evening","Weekend"]
-};
-function setSessionsForCourse(code){
-  const select=document.getElementById("studySession");
-  const help=document.getElementById("sessionHelp");
-  const sessions=sessionAvailability[code] || ["Day","Evening","Weekend"];
-  select.innerHTML="<option value=\"\">Select session</option>"+sessions.map(x=>`<option value=\"${x}\">${x}</option>`).join("");
-  if(sessions.length===1){
-    select.value=sessions[0];
-    help.textContent="This programme currently has one configured study session: "+sessions[0]+".";
-  }else{
-    help.textContent="Select one of the study sessions available for this programme.";
-  }
-}
-function startApplication(){
- if(!current)return;
- document.getElementById('programme').value=current[1];
- document.getElementById('selectedCourse').textContent=current[1];
- setSessionsForCourse(current[2]);
- closeModal();
- explorer.style.display='none';
- const application=document.getElementById('apply');
- application.style.display='block';
- application.classList.add('application-screen');
- document.body.classList.add('view-open');
- window.scrollTo(0,0);
- history.replaceState({view:'application'},'',location.pathname+location.search+'#application');
-}
-function closeApplication(){
- const application=document.getElementById('apply');
- application.style.display='none';
- application.classList.remove('application-screen');
- document.body.classList.remove('view-open');
- explorer.style.display='block';
- explorer.classList.add('programme-selection-screen');
- if(current) document.getElementById('modal').style.display='block';
- history.replaceState({view:'programmes'},'',location.pathname+location.search+'#programmes');
- window.scrollTo(0,0);
-}
-search.addEventListener('input',render);render();
-
-const applicationForm=document.getElementById('applicationForm');
-function updateApplicationProgress(){
- const required=[...applicationForm.querySelectorAll('[required]')].filter(el=>el.type!=='checkbox'||el.checked);
- const total=applicationForm.querySelectorAll('[required]').length;
- const complete=[...applicationForm.querySelectorAll('[required]')].filter(el=>{
-  if(el.type==='checkbox')return el.checked;
-  if(el.type==='file')return el.files&&el.files.length>0;
-  return String(el.value||'').trim().length>0;
- }).length;
- const pct=total?Math.round(complete/total*100):0;
- document.getElementById('applicationProgressFill').style.width=pct+'%';
- document.getElementById('applicationProgressText').textContent=pct+'% complete';
- // The five-step wizard controls the active stage independently.
-}
-applicationForm.addEventListener('input',updateApplicationProgress);
-applicationForm.addEventListener('change',updateApplicationProgress);
-updateApplicationProgress();
-applicationForm.addEventListener('submit',async e=>{
- e.preventDefault();
- const form=e.target,button=form.querySelector('button[type="submit"]');
- const allFiles=[...form.querySelectorAll('input[type="file"]')];
- for(const input of allFiles){
-  const maxCount=input.name==='academic_documents'?7:input.name==='passport_photos'?2:1;
-  if(input.files.length>maxCount){alert('Please select no more than '+maxCount+' file(s) for '+input.name.replaceAll('_',' ')+'.');return;}
-  for(const file of input.files){if(file.size>25*1024*1024){alert(file.name+' is larger than 25 MB. Please choose a smaller file.');return;}}
- }
- const ref='VU-DAV-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
- document.getElementById('applicationReferenceField').value=ref;
- button.disabled=true;button.textContent='Sending application request...';
+const form=document.getElementById('applicationForm');
+form.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const sessions=[...form.querySelectorAll('input[name="preferred_sessions[]"]:checked')];
+ if(!sessions.length){alert('Please select at least one preferred study session.');return;}
+ const button=form.querySelector('button[type="submit"]');
+ const success=document.getElementById('success');
+ button.disabled=true;button.textContent='Submitting…';
  try{
-  // Formspree Free accepts text submissions but does not include file storage.
-  // Send the applicant details and filenames first; the success screen then
-  // provides a WhatsApp hand-off for the actual documents.
-  const payload=new FormData(form);
-  const fileNames=[];
-  for(const input of allFiles){
-   for(const file of input.files) fileNames.push(input.name+': '+file.name);
-   payload.delete(input.name);
-  }
-  payload.append('document_filenames',fileNames.join(' | ')||'Documents to be confirmed on WhatsApp');
-  payload.append('documents_delivery','Applicant instructed to send actual documents to Davis on WhatsApp after form submission.');
-  const response=await fetch(form.action,{method:'POST',body:payload,headers:{Accept:'application/json'}});
-  if(response.ok){
-   const applicantName=form.querySelector('[name="full_name"]').value.trim();
-   const message='Hello Davis, I have submitted my VU application assistance request. Reference: '+ref+'. Applicant: '+applicantName+'. I am sending my supporting documents now.';
-   const wa='https://wa.me/256731046756?text='+encodeURIComponent(message);
-   document.getElementById('successReference').textContent='Reference: '+ref;
-   const success=document.getElementById('success');
-   success.querySelectorAll('.document-followup').forEach(el=>el.remove());
-   const followup=document.createElement('div');
-   followup.className='document-followup';
-   followup.innerHTML='<p><b>Next step: send your actual supporting documents.</b> Your details were submitted successfully. Formspree has received the application information; the files themselves have not been uploaded through this form.</p><a class="whatsapp" style="display:inline-block;padding:12px 16px;border-radius:8px;text-decoration:none;font-weight:700;margin-top:8px" target="_blank" rel="noopener" href="'+wa+'">Send documents to Davis on WhatsApp ↗</a>';
-   success.appendChild(followup);
-   success.style.display='block';
-   form.reset();document.getElementById('programme').value='';
-   document.getElementById('selectedCourse').textContent='No course selected yet';
-   setSessionsForCourse('');
-   document.getElementById('applicationProgressFill').style.width='0%';
-   document.getElementById('applicationProgressText').textContent='0% complete';
-   document.querySelectorAll('.application-stage').forEach((el,i)=>{el.classList.toggle('active',i===0);el.classList.remove('done');});
-   document.getElementById('success').scrollIntoView({behavior:'smooth',block:'center'});
-  }else{
-   let detail='';
-   try{const body=await response.json();detail=body.errors?.map(x=>x.message).filter(Boolean).join('; ')||body.error||body.message||'';}catch(_){}
-   const message=response.status===429?'The form has reached its submission rate limit. Please wait a minute and try again.':response.status===413?'The request is too large. Please reduce the size of the information submitted.':'The application was not accepted (HTTP '+response.status+'). '+(detail||'Please try again or contact Davis on WhatsApp.');
-   alert(message);
-  }
- }catch(err){
-  alert('The request could not reach the application service. Check your internet connection and try again. No success confirmation has been issued.');
- }finally{
-  button.disabled=false;button.textContent='Submit Application Request';
- }
+  const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
+  if(!response.ok) throw new Error('Submission failed. Please try again.');
+  const fullName=[form.surname.value,form.given_name.value,form.other_names.value].filter(Boolean).join(' ');
+  const reference='DA-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  document.getElementById('successText').textContent='Reference: '+reference+'. Thank you, '+fullName+'. Davis will follow up using the contact details you provided.';
+  const msg='Hello Davis, I have submitted an application enquiry. Reference: '+reference+'. Name: '+fullName+'. Preferred course: '+form.course_of_preference.value+'.';
+  document.getElementById('whatsappFollowup').href='https://wa.me/256731046756?text='+encodeURIComponent(msg);
+  success.style.display='block';success.scrollIntoView({behavior:'smooth',block:'center'});
+  form.reset();
+ }catch(error){alert('Your enquiry could not be submitted. Please check your connection and try again, or contact Davis on WhatsApp.');}
+ finally{button.disabled=false;button.textContent='Submit application enquiry';}
 });
 </script>
-
-<script>
-(function(){
-  const menu=document.getElementById('referenceMenuBtn');
-  const nav=document.getElementById('referenceNav');
-  if(menu&&nav){
-    menu.addEventListener('click',function(){
-      const open=nav.classList.toggle('open');
-      menu.setAttribute('aria-expanded',String(open));
-    });
-    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
-      nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
-    }));
-  }
-  const canvas=document.getElementById('referenceNetwork');
-  if(!canvas||!canvas.getContext)return;
-  const ctx=canvas.getContext('2d');
-  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w=0,h=0,points=[],frame=0;
-  function resize(){
-    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-    w=rect.width;h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const count=Math.max(24,Math.min(70,Math.round(w/19)));
-    points=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22}));
-  }
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    for(let i=0;i<points.length;i++){
-      const p=points[i];p.x+=p.vx;p.y+=p.vy;
-      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
-      ctx.beginPath();ctx.arc(p.x,p.y,1.25,0,Math.PI*2);ctx.fillStyle='rgba(185,220,255,.55)';ctx.fill();
-      for(let j=i+1;j<points.length;j++){
-        const q=points[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);
-        if(d<125){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(93,181,235,'+(0.13*(1-d/125))+')';ctx.lineWidth=.7;ctx.stroke();}
-      }
-    }
-    if(!reduce)frame=requestAnimationFrame(draw);
-  }
-  resize();draw();
-  window.addEventListener('resize',resize,{passive:true});
-  if(reduce)cancelAnimationFrame(frame);
-})();
-</script>
-
-
-<script>
-/* Build a true five-step form while retaining the existing Formspree submission and fields. */
-(function(){
- const form=document.getElementById('applicationForm');
- if(!form || form.dataset.wizardReady==='true') return;
- form.dataset.wizardReady='true';
- // Keep a record of native required fields. Only fields in the visible wizard
- // panel remain required, because earlier panels have already been validated.
- const originallyRequired=[...form.querySelectorAll('[required]')];
- const progress=form.closest('#apply').querySelector('.application-progress');
- const labels=['Student Photo','Basic Information','Bio Data','Education','Documents'];
- const descriptions=[
-  'Upload a clear passport-style photograph for your application.',
-  'Enter your name and contact details so Admissions can identify and reach you.',
-  'Provide your nationality and current residence information.',
-  'Confirm the programme and provide your academic background.',
-  'Attach the supporting documents, review your details and submit your assistance request.'
- ];
- const wizard=document.createElement('div');
- wizard.className='vu-wizard';
- wizard.innerHTML='<div class="vu-wizard-head"><div><h3>Online Application</h3><p>Complete each section in order. Your progress is shown below.</p></div><div class="vu-wizard-count" id="vuWizardCount">Step 1 of 5</div></div><div class="vu-wizard-track" id="vuWizardTrack"></div><div id="vuWizardPanels"></div>';
- // Keep the wizard inside the form so moved inputs and the submit button remain associated with it.
- form.insertBefore(wizard,form.firstChild);
- const track=wizard.querySelector('#vuWizardTrack'),panels=wizard.querySelector('#vuWizardPanels');
- labels.forEach((name,i)=>{
-  const b=document.createElement('button');b.type='button';b.className='vu-wizard-step'+(i===0?' active':'');b.innerHTML='<span>'+(i+1)+'</span>'+name;b.addEventListener('click',()=>{if(i<currentStep)showStep(i);});track.appendChild(b);
-  const panel=document.createElement('section');panel.className='vu-wizard-panel'+(i===0?' active':'');panel.dataset.step=String(i);
-  panel.innerHTML='<h4>'+name+'</h4><p class="small">'+descriptions[i]+'</p>';
-  const fields=document.createElement('div');fields.className='vu-wizard-fields';panel.appendChild(fields);
-  const controls=document.createElement('div');controls.className='vu-wizard-controls';
-  const back=document.createElement('button');back.type='button';back.textContent='Back';back.disabled=i===0;back.addEventListener('click',()=>showStep(currentStep-1));
-  const next=document.createElement('button');next.type='button';next.className='primary';next.textContent=i===4?'Review and submit':'Save and continue';next.addEventListener('click',()=>{if(validateStep(i)){if(i<4)showStep(i+1);else{const submit=form.querySelector('button[type="submit"]');if(submit)submit.scrollIntoView({behavior:'smooth',block:'center'});}}});
-  controls.append(back,next);panel.appendChild(controls);panels.appendChild(panel);
- });
- let currentStep=0;
- const groups=[
-  ['profile photo','photo'],
-  ['title','full name','phone / whatsapp','email'],
-  ['nationality','country of residence','physical address','home district / state'],
-  ['programme','preferred intake','preferred study session','education level','previous institution and qualification details'],
-  ['academic documents','national id or passport bio-data page','birth certificate','two recent passport-size photographs','recommendation letter','motivation statement','additional information','i agree to be contacted about my application']
- ];
- const fieldNodes=[...form.querySelectorAll('label')];
- fieldNodes.forEach(label=>{
-  const key=label.textContent.trim().toLowerCase().replace(/\s+/g,' ');
-  let step=groups.findIndex(g=>g.includes(key));
-  if(step<0) step=4;
-  const panel=panels.children[step].querySelector('.vu-wizard-fields');
-  let node=label.nextSibling;
-  const siblings=[];
-  while(node){
-   if(node.nodeType===1 && (node.tagName==='LABEL'||node.classList.contains('note')||node.tagName==='BUTTON'||node.id==='success')) break;
-   siblings.push(node);
-   node=node.nextSibling;
-  }
-  panel.appendChild(label);
-  siblings.forEach(fieldNode=>panel.appendChild(fieldNode));
- });
- const note=form.querySelector('.note'),submit=form.querySelector('button[type="submit"]'),success=form.querySelector('#success');
- const finalPanel=panels.children[4].querySelector('.vu-wizard-fields');
- if(note) finalPanel.appendChild(note);
- if(submit) finalPanel.appendChild(submit);
- if(success) finalPanel.appendChild(success);
- function validateStep(index){
-  const panel=panels.children[index];
-  const fields=[...panel.querySelectorAll('input,select,textarea')].filter(el=>el.required && el.type!=='hidden');
-  for(const field of fields){if(!field.checkValidity()){field.reportValidity();field.focus();return false;}}
-  return true;
- }
- function showStep(index){
-  if(index<0||index>4)return;
-  currentStep=index;
-  // Hidden steps must not participate in the browser's native submit validation.
-  // Each step is validated before the applicant is allowed to continue.
-  originallyRequired.forEach(field=>{
-   field.required=panels.children[index].contains(field);
-  });
-  [...panels.children].forEach((p,i)=>p.classList.toggle('active',i===index));
-  [...track.children].forEach((b,i)=>{b.classList.toggle('active',i===index);b.classList.toggle('done',i<index);});
-  [...panels.children].forEach((p,i)=>{const buttons=p.querySelectorAll('.vu-wizard-controls button');buttons[0].disabled=i===0;});
-  wizard.querySelector('#vuWizardCount').textContent='Step '+(index+1)+' of 5';
-  const oldStages=[...document.querySelectorAll('.application-stage')];
-  oldStages.forEach((el,i)=>{el.classList.toggle('active',i===index);el.classList.toggle('done',i<index);});
-  wizard.scrollIntoView({behavior:'smooth',block:'start'});
- }
- form.addEventListener('input',()=>{const active=panels.children[currentStep];if(active) active.classList.remove('invalid');});
- showStep(0);
-})();
-</script>
-
 </body>
 </html>
