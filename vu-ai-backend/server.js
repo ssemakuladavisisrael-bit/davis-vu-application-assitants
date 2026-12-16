@@ -171,9 +171,16 @@ const server = http.createServer(async (req, res) => {
     if (!contents.length || contents.at(-1).role !== "user") return send(res, 400, { error: "Please enter a message." });
 
     const latestQuestion = [...messages].reverse().find(m => m.role === "user")?.text || "";
-    const matches = knowledge.search(latestQuestion, { limit: 6 });
+    const isMarketingRequest = /market(ing)?|campaign|recruitment strategy|content plan|promot(e|ion)|enrolment strategy/i.test(latestQuestion);
+    const normalMatches = knowledge.search(latestQuestion, { limit: 6 });
+    const marketingMatches = isMarketingRequest
+      ? knowledge.search("marketing campaign recruitment strategy graduation news events intake opportunities programmes", {
+          limit: 12, categories: ["news", "graduation", "opportunity", "intake", "programme", "fees"]
+        })
+      : [];
+    const matches = [...new Map([...normalMatches, ...marketingMatches].map(item => [item.id, item])).values()].slice(0, isMarketingRequest ? 14 : 6);
     const evidence = matches.length
-      ? "\n\nVERIFIED KNOWLEDGE (use only what is relevant):\n" + matches.map((item, i) =>
+      ? "\n\nWEBSITE AND CURATED KNOWLEDGE (use only what is relevant; source type identifies whether it is official VU or the owner-managed recruitment site):\n" + matches.map((item, i) =>
           `[${i + 1}] ${item.title} | Category: ${item.category} | Status: ${item.freshness} | Last checked: ${item.fetchedAt || item.verifiedAt} | Source type: ${item.source.type} | Source: ${item.source.label}${item.source.url ? " (" + item.source.url + ")" : ""}\n${item.summary}`
         ).join("\n\n")
       : "\n\nNO MATCHING VERIFIED VU KNOWLEDGE WAS FOUND. Do not claim current VU-specific facts that are not in the conversation. Give general guidance only and clearly say what needs confirmation.";
@@ -200,7 +207,7 @@ const server = http.createServer(async (req, res) => {
       console.error("Gemini unavailable:", result.reason, result.attempts);
       return send(res, 503, { error: "The AI service is temporarily busy. Please try again shortly, or contact Davis on WhatsApp." });
     }
-    return send(res, 200, { reply: result.text, model: result.model, sources: matches.map(m => ({ title: m.title, label: m.source.label, url: m.source.url || null, verifiedAt: m.verifiedAt })) });
+    return send(res, 200, { reply: result.text, model: result.model, sources: matches.map(m => ({ title: m.title, label: m.source.label, url: m.source.url || null, sourceType: m.source.type, checkedAt: m.fetchedAt || m.verifiedAt })) });
   } catch (error) {
     console.error("Chat request failed:", error.message);
     return send(res, error.status || 400, { error: error.status === 413 ? "Your message is too large. Please shorten it and try again." : "I couldn't process that message. Please try again." });
