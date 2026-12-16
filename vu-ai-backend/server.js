@@ -6,16 +6,9 @@ import { syncSources } from "./source-sync.js";
 
 const PORT = config.port;
 const API_KEY = config.apiKey;
-let knowledge;
-try {
-  const report = await syncSources(config.knowledgeDir);
-  console.log("Website knowledge sync:", JSON.stringify(report));
-} catch (error) {
-  console.warn("Website sync failed; using cached knowledge:", error.message);
-}
-knowledge = await createKnowledge(config.knowledgeDir);
+let knowledge = await createKnowledge(config.knowledgeDir);
 let syncRunning = false;
-setInterval(async () => {
+async function refreshWebsiteKnowledge() {
   if (syncRunning) return;
   syncRunning = true;
   try {
@@ -23,9 +16,12 @@ setInterval(async () => {
     knowledge = await createKnowledge(config.knowledgeDir);
     console.log("Website knowledge refreshed:", JSON.stringify(report));
   } catch (error) {
-    console.warn("Scheduled website sync failed:", error.message);
-  } finally { syncRunning = false; }
-}, 6 * 60 * 60 * 1000).unref?.();
+    console.warn("Website knowledge sync failed; using cached knowledge:", error.message);
+  } finally {
+    syncRunning = false;
+  }
+}
+setInterval(refreshWebsiteKnowledge, 6 * 60 * 60 * 1000).unref?.();
 const buckets = new Map();
 
 const systemInstruction = `You are VU Student AI, the student-facing marketing and programme guidance assistant on an independently operated Victoria University (Kampala) student recruitment support website managed by Davis Israel.
@@ -213,4 +209,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, error.status || 400, { error: error.status === 413 ? "Your message is too large. Please shorten it and try again." : "I couldn't process that message. Please try again." });
   }
 });
-server.listen(PORT, "0.0.0.0", () => console.log(`VU Student AI listening on ${PORT}; knowledge records: ${knowledge.stats().total}`));
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`VU Student AI listening on ${PORT}; cached knowledge records: ${knowledge.stats().total}`);
+  void refreshWebsiteKnowledge();
+});
