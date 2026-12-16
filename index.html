@@ -34,8 +34,8 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;fon
 footer{border-top:1px solid var(--line);background:#fff;padding:24px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr 1fr}nav a:not(.nav-cta){display:none}}@media(max-width:560px){.head{padding:10px 14px}.brand b{font-size:14px}.brand small{font-size:9px}main{padding:15px 13px 40px}.hero{border-radius:18px}.intake-strip{grid-template-columns:1fr}.feature-grid,.faq{grid-template-columns:1fr}.callout{align-items:flex-start;flex-direction:column}form{grid-template-columns:1fr}.field.full,.submit,.fine,.success{grid-column:1}.panel,.side{padding:19px}}
 
-.faculty-picker{max-width:650px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0 12px}.faculty-picker label{font-size:13px}.faculty-picker select{font-weight:750}.faculty-picker .hint{margin-bottom:0}.catalogue-tools{display:grid;grid-template-columns:1fr 240px;gap:12px;margin:18px 0 10px}.faculty-empty{background:#f7f9ff;border:1px dashed #cbd5ec;border-radius:14px;padding:22px;color:#53617b;font-size:13px}.faculty-empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}.faculty-empty p{margin:0}.catalogue-count{font-size:12px;color:var(--muted);margin:8px 0 14px}.programme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.programme-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.programme-card h3{font-size:15px;line-height:1.35;margin:7px 0}.programme-card p{font-size:12px;color:var(--muted);margin:5px 0}.programme-meta{display:flex;gap:6px;flex-wrap:wrap}.programme-meta span{font-size:10px;font-weight:800;background:#eef2ff;color:#344fb4;padding:4px 7px;border-radius:6px}.requirement{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}.requirement summary{font-size:12px;font-weight:900;color:var(--blue);cursor:pointer}.requirement ul{padding-left:18px;margin:8px 0}.requirement li{font-size:12px;color:#52617c;margin:5px 0}.requirement .source-note{font-size:10px;color:var(--muted)}.programme-card .choose{margin-top:12px;border:0;background:var(--navy);color:white;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer}.not-published{font-size:12px;color:#6c5a31;background:#fff8e9;border-radius:8px;padding:10px;margin-top:10px}.programme-card[hidden]{display:none}.faculty-group{margin:22px 0}.faculty-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}.faculty-heading h3{font-size:17px;margin:0}.faculty-heading a{font-size:11px;font-weight:800;color:var(--blue)}
-@media(max-width:650px){.catalogue-tools,.programme-grid{grid-template-columns:1fr}}
+.faculty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:22px 0}.faculty-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;min-height:170px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:17px;color:var(--ink);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}.faculty-card:hover,.faculty-card:focus-visible{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 28px #182a4b12;outline:none}.faculty-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#eef2ff;color:var(--blue);font-size:23px}.faculty-card strong{font-size:16px;line-height:1.3}.faculty-card small{color:var(--muted);font-size:12px}.faculty-card .faculty-arrow{margin-top:auto;color:var(--blue);font-size:12px;font-weight:900}.selected-faculty{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:20px 0 12px;padding:19px;background:#fff;border:1px solid var(--line);border-radius:15px}.selected-faculty h3{font-size:21px;margin:5px 0}.selected-faculty p{font-size:12px;color:var(--muted);margin:0}.change-faculty{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;color:var(--blue);font-weight:850;cursor:pointer;white-space:nowrap}.faculty-picker{max-width:650px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:18px 0 12px}.faculty-picker label{font-size:13px}.faculty-picker select{font-weight:750}.faculty-picker .hint{margin-bottom:0}.catalogue-tools{display:grid;grid-template-columns:1fr 240px;gap:12px;margin:18px 0 10px}.faculty-empty{background:#f7f9ff;border:1px dashed #cbd5ec;border-radius:14px;padding:22px;color:#53617b;font-size:13px}.faculty-empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}.faculty-empty p{margin:0}.catalogue-count{font-size:12px;color:var(--muted);margin:8px 0 14px}.programme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.programme-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.programme-card h3{font-size:15px;line-height:1.35;margin:7px 0}.programme-card p{font-size:12px;color:var(--muted);margin:5px 0}.programme-meta{display:flex;gap:6px;flex-wrap:wrap}.programme-meta span{font-size:10px;font-weight:800;background:#eef2ff;color:#344fb4;padding:4px 7px;border-radius:6px}.requirement{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}.requirement summary{font-size:12px;font-weight:900;color:var(--blue);cursor:pointer}.requirement ul{padding-left:18px;margin:8px 0}.requirement li{font-size:12px;color:#52617c;margin:5px 0}.requirement .source-note{font-size:10px;color:var(--muted)}.programme-card .choose{margin-top:12px;border:0;background:var(--navy);color:white;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer}.not-published{font-size:12px;color:#6c5a31;background:#fff8e9;border-radius:8px;padding:10px;margin-top:10px}.programme-card[hidden]{display:none}.faculty-group{margin:22px 0}.faculty-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}.faculty-heading h3{font-size:17px;margin:0}.faculty-heading a{font-size:11px;font-weight:800;color:var(--blue)}
+@media(max-width:760px){.faculty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.faculty-grid{grid-template-columns:1fr}.selected-faculty{align-items:flex-start;flex-direction:column}.change-faculty{white-space:normal}.catalogue-tools,.programme-grid{grid-template-columns:1fr}}
 
 </style>
 <script type="application/ld+json">
@@ -84,9 +84,9 @@ footer{border-top:1px solid var(--line);background:#fff;padding:24px;text-align:
 
 <section class="section" id="programmes">
 <div class="section-head"><span class="eyebrow">Find your course</span><h2>Explore Victoria University programmes.</h2><p>Browse the programme catalogue by study level or faculty. Entry requirements below are reproduced from individual VU programme pages where we have verified the published information. Where a specific requirement is not displayed here, contact Davis for confirmation from the relevant VU programme page before relying on it.</p></div>
-<div class="faculty-picker"><label for="facultySelect">STEP 1 · Choose a faculty or institute</label><select id="facultySelect"><option value="">Select a faculty / institute first</option></select><p class="hint">Once you choose a faculty, you will see only the programmes offered under it.</p></div><div class="catalogue-tools" id="programmeFilters" hidden><input id="programmeSearch" type="search" placeholder="Search programmes in this faculty" aria-label="Search programmes in selected faculty"><select id="programmeLevel"><option value="all">All study levels</option><option>Undergraduate</option><option>Postgraduate</option><option>Academic upgrading</option><option>Short courses</option></select></div>
+<div id="facultyChooser"><div class="faculty-grid" id="facultyGrid" aria-label="Choose a faculty or institute"></div></div><div id="facultyCourses" hidden><div class="selected-faculty"><div><span class="eyebrow">Your selected faculty</span><h3 id="selectedFacultyName"></h3><p id="selectedFacultyIntro">Explore the programmes available in this faculty.</p></div><button type="button" class="change-faculty" id="changeFaculty">← Choose another faculty</button></div><div class="catalogue-tools" id="programmeFilters" hidden><input id="programmeSearch" type="search" placeholder="Search programmes in this faculty" aria-label="Search programmes in selected faculty"><select id="programmeLevel"><option value="all">All study levels</option><option>Undergraduate</option><option>Postgraduate</option><option>Academic upgrading</option><option>Short courses</option></select></div>
 <div class="catalogue-count" id="programmeCount" aria-live="polite"></div>
-<div class="programme-grid" id="programmeGrid"></div>
+<div class="programme-grid" id="programmeGrid"></div></div>
 </section>
 
 <div class="layout">
@@ -158,24 +158,45 @@ const facultyLinks={
  "Institute of Advanced Technical Studies":"https://vu.ac.ug/programmes/academic-upgrading",
  "Language Centre":"https://vu.ac.ug/programmes/short-courses"
 };
+let activeFaculty='';
+const facultyDetails={
+ "Faculty of Health Sciences":{icon:"✚",desc:"Explore health, nursing, pharmacy and other health-related programmes."},
+ "Faculty of Business and Management":{icon:"▣",desc:"Explore business, management, finance, accounting and related programmes."},
+ "Faculty of Humanities and Social Sciences":{icon:"◎",desc:"Explore law, social sciences, communication and humanities programmes."},
+ "Faculty of Science and Technology":{icon:"⌘",desc:"Explore computing, technology, science and science-related programmes."},
+ "Institute of Education and Life-Long Learning":{icon:"▤",desc:"Explore teacher education, education degrees and in-service programmes."},
+ "Institute of Advanced Technical Studies":{icon:"⚙",desc:"Explore technical, vocational and academic-upgrading programmes."},
+ "Language Centre":{icon:"文",desc:"Explore language learning and short-course opportunities."},
+ "School of Law":{icon:"⚖",desc:"Explore law programmes and the available routes into legal studies."}
+};
 function setupFacultyPicker(){
- const facultySelect=document.getElementById('facultySelect');
  const faculties=[...new Set(programmes.map(p=>p[3]))].sort((a,b)=>a.localeCompare(b));
- facultySelect.innerHTML='<option value="">Select a faculty / institute first</option>'+faculties.map(f=>'<option value="'+f.replace(/"/g,'&quot;')+'">'+f+'</option>').join('');
+ const facultyGrid=document.getElementById('facultyGrid');
+ facultyGrid.innerHTML=faculties.map(f=>{
+  const info=facultyDetails[f]||{icon:"▦",desc:"Explore the programmes available in this faculty or institute."};
+  const count=programmes.filter(p=>p[3]===f).length;
+  return '<button type="button" class="faculty-card" data-faculty="'+f.replace(/"/g,'&quot;')+'"><span class="faculty-icon" aria-hidden="true">'+info.icon+'</span><strong>'+f+'</strong><small>'+info.desc+'</small><span class="faculty-arrow">Explore '+count+' programme'+(count===1?'':'s')+' →</span></button>';
+ }).join('');
+ facultyGrid.querySelectorAll('.faculty-card').forEach(b=>b.addEventListener('click',()=>selectFaculty(b.dataset.faculty)));
+}
+function selectFaculty(faculty){
+ activeFaculty=faculty;
+ document.getElementById('facultyChooser').hidden=true;
+ document.getElementById('facultyCourses').hidden=false;
+ document.getElementById('selectedFacultyName').textContent=faculty;
+ const info=facultyDetails[faculty];
+ document.getElementById('selectedFacultyIntro').textContent=info?info.desc:'Explore the programmes available in this faculty or institute.';
+ document.getElementById('programmeSearch').value='';
+ document.getElementById('programmeLevel').value='all';
+ renderProgrammes();
 }
 function renderProgrammes(){
- const selectedFaculty=document.getElementById('facultySelect').value;
  const filters=document.getElementById('programmeFilters');
  const q=document.getElementById('programmeSearch').value.trim().toLowerCase();
  const level=document.getElementById('programmeLevel').value;
- filters.hidden=!selectedFaculty;
- if(!selectedFaculty){
-  document.getElementById('programmeCount').textContent='Choose a faculty or institute above to see its available programmes.';
-  grid.innerHTML='<div class="faculty-empty"><strong>Start by selecting your area of interest.</strong><p>For example, choose Faculty of Health Sciences to view the health-related programmes, or choose the Institute of Education and Life-Long Learning to explore education programmes.</p></div>';
-  return;
- }
- const filtered=programmes.filter(p=>p[3]===selectedFaculty&&(level==='all'||p[2]===level)&&p.join(' ').toLowerCase().includes(q));
- document.getElementById('programmeCount').textContent=filtered.length+' programme'+(filtered.length===1?'':'s')+' available in '+selectedFaculty+'.';
+ filters.hidden=!activeFaculty;
+ const filtered=programmes.filter(p=>p[3]===activeFaculty&&(level==='all'||p[2]===level)&&p.join(' ').toLowerCase().includes(q));
+ document.getElementById('programmeCount').textContent=filtered.length+' programme'+(filtered.length===1?'':'s')+' available in '+activeFaculty+'.';
  const cards=filtered.map(p=>{
   const req=requirements[p[1]];
   const reqHtml=req?'<details class="requirement"><summary>View VU-published entry requirements</summary><ul>'+req.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="source-note">Source: Victoria University programme page. These are minimum conditions for consideration, not a guarantee of admission. Check the linked VU page for the full current wording.</p></details>':'<div class="not-published">VU’s individual programme page has not yet been verified for a complete entry-requirement summary. Contact Davis to check the exact published criteria before relying on an eligibility decision.</div>';
@@ -190,10 +211,15 @@ function renderProgrammes(){
  }));
 }
 setupFacultyPicker();
-document.getElementById('facultySelect').addEventListener('change',()=>{document.getElementById('programmeSearch').value='';document.getElementById('programmeLevel').value='all';renderProgrammes();});
+document.getElementById('changeFaculty').addEventListener('click',()=>{
+ activeFaculty='';
+ document.getElementById('facultyCourses').hidden=true;
+ document.getElementById('facultyChooser').hidden=false;
+ document.getElementById('programmeCount').textContent='';
+ document.getElementById('programmeGrid').innerHTML='';
+});
 document.getElementById('programmeSearch').addEventListener('input',renderProgrammes);
 document.getElementById('programmeLevel').addEventListener('change',renderProgrammes);
-renderProgrammes();
 
 const form=document.getElementById('applicationForm');
 form.addEventListener('submit',async event=>{
