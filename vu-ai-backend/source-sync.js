@@ -105,21 +105,31 @@ export async function syncSources(knowledgeDir) {
     const seen = new Set();
     let fetched = 0;
     while (queue.length && seen.size < MAX_PAGES_PER_SOURCE) {
-      const url = queue.shift();
-      if (seen.has(url)) continue;
-      seen.add(url);
-      try {
-        const page = await fetchPage(url, source.host);
+      const batch = [];
+      while (queue.length && batch.length < 5 && seen.size < MAX_PAGES_PER_SOURCE) {
+        const url = queue.shift();
+        if (seen.has(url)) continue;
+        seen.add(url);
+        batch.push(url);
+      }
+      const pages = await Promise.all(batch.map(async url => {
+        try { return { url, page: await fetchPage(url, source.host) }; }
+        catch (error) {
+          console.warn("VU source sync skipped:", url, error.message);
+          return { url, page: null };
+        }
+      }));
+      for (const { page } of pages) {
         if (!page) continue;
         fetched += 1;
-        const text = cleanHtml(page.html);
-        if (text.length >= 120) {
+        const pageText = cleanHtml(page.html);
+        if (pageText.length >= 120) {
           const title = pageTitle(page.html, page.url);
-          const category = categoryFor(page.url, title, text);
+          const category = categoryFor(page.url, title, pageText);
           const fetchedAt = new Date().toISOString();
           records.push({
             id: `web-${Buffer.from(page.url).toString("base64url").slice(0, 48)}`,
-            category, title, summary: text, tags: [category, source.name, new URL(page.url).pathname],
+            category, title, summary: pageText, tags: [category, source.name, new URL(page.url).pathname],
             source: { type: source.type, label: source.name, url: page.url, checkedAt: fetchedAt, lastModified: page.lastModified },
             fetchedAt, verifiedBy: "automated_website_sync", active: true
           });
@@ -128,8 +138,6 @@ export async function syncSources(knowledgeDir) {
         for (const link of linksFrom(page.html, page.url, source.host, basePath)) {
           if (!seen.has(link) && queue.length < MAX_PAGES_PER_SOURCE * 2) queue.push(link);
         }
-      } catch (error) {
-        console.warn("VU source sync skipped:", url, error.message);
       }
     }
     report.push({ source: source.name, pagesFetched: fetched });
