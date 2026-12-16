@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VU Recruitment Command Centre</title>
+<style>
+:root{--navy:#101b35;--blue:#3156d9;--gold:#e8b85a;--bg:#f4f6fb;--ink:#17233d;--muted:#66738a;--line:#e1e6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:22px 5vw;display:flex;justify-content:space-between;align-items:center;gap:15px}header small{color:#cbd5ee;display:block}header b{font-size:19px}.wrap{max-width:1200px;margin:28px auto;padding:0 18px}
+.login,.panel,.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 6px 24px #14254b08}
+.login{max-width:440px;margin:8vh auto}.login h2{margin-top:0}input,select,textarea{font:inherit;border:1px solid #d6deeb;border-radius:9px;padding:11px;width:100%;background:white;color:var(--ink)}label{font-weight:750;font-size:12px;display:block;margin:12px 0 6px}button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 15px;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.muted{color:var(--muted);font-size:12px}.error{color:#a12a2a;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:28px}.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:15px}.toolbar input{max-width:360px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:950px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top;font-size:12px}th{background:#f8f9fc;color:#53617a}.name{font-weight:850;font-size:13px}.pill{display:inline-block;background:#eef2ff;color:#3149a2;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:850}.actions{min-width:180px}.actions select,.actions input{margin-bottom:7px;padding:8px;font-size:11px}.actions button{padding:8px 10px;font-size:11px}.notice{padding:12px;border-radius:10px;background:#fff8e9;color:#73551c;font-size:12px;margin:14px 0}
+@media(max-width:700px){header{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 12px}.toolbar{align-items:stretch;flex-direction:column}.toolbar input{max-width:none}}
+</style>
+</head>
+<body>
+<header><div><b>VU Recruitment Command Centre</b><small>Private applicant follow-up workspace · Davis Israel</small></div><span class="pill">PRIVATE ADMIN</span></header>
+<div class="wrap">
+<section class="login" id="login">
+<h2>Admin sign in</h2><p class="muted">Enter the private admin token saved in this Google Apps Script project's Script Properties.</p>
+<label for="token">Admin token</label><input id="token" type="password" autocomplete="current-password" placeholder="Enter admin token">
+<p><button id="loginBtn" onclick="login()">Open command centre</button></p><div class="error" id="loginError"></div>
+</section>
+<section id="app" hidden>
+<div class="notice"><b>Privacy reminder:</b> Applicant information is confidential. Use it only for recruitment follow-up. This is an independent student-recruitment workspace, not Victoria University's official admissions system.</div>
+<div class="stats">
+<div class="stat"><span>Total enquiries</span><strong id="total">0</strong></div>
+<div class="stat"><span>New</span><strong id="newCount">0</strong></div>
+<div class="stat"><span>Contacted</span><strong id="contacted">0</strong></div>
+<div class="stat"><span>In progress</span><strong id="inProgress">0</strong></div>
+</div>
+<div class="panel">
+<div class="toolbar"><input id="search" type="search" placeholder="Search name, phone, programme or intake" oninput="render()"><button onclick="loadData()">Refresh</button><button style="background:#64748b" onclick="logout()">Sign out</button></div>
+<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Contact</th><th>Programme / level</th><th>Intake</th><th>Submitted</th><th>Status & follow-up</th></tr></thead><tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+<p class="muted" id="count"></p>
+</div>
+</section>
+</div>
+<script>
+let adminToken='', records=[];
+function login(){
+ const t=document.getElementById('token').value.trim();
+ if(!t){document.getElementById('loginError').textContent='Enter your admin token.';return}
+ adminToken=t;document.getElementById('loginBtn').disabled=true;
+ google.script.run.withSuccessHandler(data=>{
+  document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
+  applyData(data);
+ }).withFailureHandler(err=>{
+  document.getElementById('loginError').textContent=(err&&err.message)||'Sign-in failed.';
+  adminToken='';document.getElementById('loginBtn').disabled=false;
+ }).getDashboard(t);
+}
+function loadData(){
+ document.getElementById('rows').innerHTML='<tr><td colspan="6">Refreshing…</td></tr>';
+ google.script.run.withSuccessHandler(applyData).withFailureHandler(err=>alert((err&&err.message)||'Could not load applicants.')).getDashboard(adminToken);
+}
+function applyData(data){
+ records=data.applicants||[];
+ document.getElementById('total').textContent=data.total||0;
+ document.getElementById('newCount').textContent=data.newCount||0;
+ document.getElementById('contacted').textContent=data.contacted||0;
+ document.getElementById('inProgress').textContent=data.inProgress||0;
+ render();
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const filtered=records.filter(a=>[a['Given Name'],a.Surname,a.Phone,a.WhatsApp,a.Email,a.Programme,a['Preferred Intake'],a.Faculty].join(' ').toLowerCase().includes(q));
+ document.getElementById('count').textContent=filtered.length+' of '+records.length+' enquiries';
+ document.getElementById('rows').innerHTML=filtered.map(a=>{
+  const date=a['Submitted At']?new Date(a['Submitted At']).toLocaleString():'—';
+  return '<tr><td><div class="name">'+esc(a['Given Name']+' '+a.Surname)+'</div><div class="muted">'+esc(a.Reference)+'</div></td><td>'+esc(a.Phone)+'<br>'+esc(a.WhatsApp)+'<br>'+esc(a.Email)+'</td><td><b>'+esc(a.Programme)+'</b><br>'+esc(a['Level of Study'])+'<br><span class="muted">'+esc(a.Faculty)+'</span></td><td>'+esc(a['Preferred Intake'])+'</td><td>'+esc(date)+'</td><td class="actions"><select id="status-'+a.row+'">'+['New','Contacted','In progress','Documents pending','Admitted','Not proceeding'].map(s=>'<option '+(a.Status===s?'selected':'')+'>'+s+'</option>').join('')+'</select><input id="notes-'+a.row+'" placeholder="Follow-up notes" value="'+esc(a['Follow-up Notes'])+'"><button onclick="save('+a.row+')">Save update</button></td></tr>';
+ }).join('')||'<tr><td colspan="6">No matching enquiries.</td></tr>';
+}
+function save(row){
+ const status=document.getElementById('status-'+row).value, notes=document.getElementById('notes-'+row).value;
+ google.script.run.withSuccessHandler(()=>loadData()).withFailureHandler(err=>alert((err&&err.message)||'Update failed.')).updateApplicant(adminToken,row,status,notes);
+}
+function logout(){adminToken='';records=[];document.getElementById('app').hidden=true;document.getElementById('login').hidden=false;document.getElementById('token').value='';document.getElementById('loginError').textContent='';document.getElementById('loginBtn').disabled=false;}
+</script>
+</body></html>
