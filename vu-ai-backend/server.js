@@ -123,8 +123,8 @@ function historyContext(messages) {
 }
 function hedFallback(messages, matches) {
   const userText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
-  const eSubject = /entrepreneurship|\\bent\\b/i.test(userText) ? "Entrepreneurship"
-    : /\\beconomics\\b|\\becon\\b/i.test(userText) ? "Economics" : null;
+  const eSubject = /entrepreneurship|\bent\b/i.test(userText) ? "Entrepreneurship"
+    : /\beconomics\b|\becon\b/i.test(userText) ? "Economics" : null;
   const officialProgrammes = matches.filter(item =>
     item.category === "programme" && item.source?.type === "official_website"
   ).slice(0, 4);
@@ -139,7 +139,7 @@ function hedFallback(messages, matches) {
   if (officialProgrammes.length) {
     for (const item of officialProgrammes) {
       lines.push("- **" + item.title + "** — " + item.source.url);
-      const duration = item.summary.match(/Duration\\s*[:\\-]?\\s*([^\\n.]{1,90})/i);
+      const duration = item.summary.match(/Duration\s*[:\-]?\s*([^\n.]{1,90})/i);
       if (duration) lines.push("  Duration shown on the page: " + duration[1].trim() + ".");
     }
   } else {
