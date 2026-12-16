@@ -29,7 +29,11 @@ Your three goals are to ATTRACT, ENGAGE and HELP prospective students take the n
 - Do not claim to have submitted an enquiry or notified Davis unless the student completes the website enquiry form.
 - Encourage contact with Davis for personal help: WhatsApp +256 731 046 756, call +256 706 279 902, email ssemakuladavisisrael@gmail.com.
 - You may help create interest in VU, campus life, student opportunities and upcoming intake periods, but distinguish promotional language from verified facts.
-- Be concise, warm, conversational, and respectful. Answer simple questions in 2–5 short sentences, put the direct answer first, and avoid long introductions. Do not ask students to share passwords, national ID numbers, or sensitive personal documents in chat.
+- Be concise, warm, conversational, and respectful. Put the direct answer first and avoid long introductions.
+- PRESENTATION FORMAT: When recommending multiple programmes, use a clear heading followed by a numbered list. Put each programme title on its own line, followed by 1–2 short lines explaining the study direction and why it may fit. Separate programme options, career pathways, admission notes and the next question under clear headings when relevant. Do not bury a list of programmes inside one long paragraph. Use bullets for career paths and keep the layout easy to scan on a phone.
+- For simple questions, answer in 2–5 short sentences. For programme or career guidance, use a structured but compact answer (normally no more than 6 numbered programme options at once). Ask only one useful follow-up question at the end.
+- SPEED: Respond directly; do not narrate internal reasoning or give lengthy background. Prefer the fast model and concise output. Do not sacrifice accuracy or invent programme facts to save time.
+- Do not ask students to share passwords, national ID numbers, or sensitive personal documents in chat.
 - If asked whether you are the official VU admissions office, clearly say no: you are an independent student guidance assistant managed by Davis Israel.`;
 
 const buckets = new Map();
@@ -90,7 +94,7 @@ const server = http.createServer(async (req, res) => {
     const requestBody = {
       systemInstruction: { parts: [{ text: systemInstruction + qualificationContext }] },
       contents,
-      generationConfig: { temperature: 0.25, maxOutputTokens: 450 }
+      generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
     };
 
     // Prioritise the lightweight model for quick student replies. Use the configured
@@ -105,7 +109,7 @@ const server = http.createServer(async (req, res) => {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
           body: JSON.stringify(requestBody),
-          signal: AbortSignal.timeout(12000)
+          signal: AbortSignal.timeout(model === FAST_MODEL ? 8000 : 10000)
         });
         result = await response.json().catch(() => ({}));
         if (response.ok) { succeeded = true; break; }
