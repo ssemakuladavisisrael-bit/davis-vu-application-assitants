@@ -52,17 +52,27 @@ function pageTitle(html, url) {
   const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   return match ? cleanHtml(match[1]).slice(0, 180) : new URL(url).pathname.split("/").filter(Boolean).at(-1) || "Victoria University website";
 }
-function categoryFor(url, title, text) {
-  const value = (url + " " + title + " " + text.slice(0, 1800)).toLowerCase();
-  if (/fee|tuition|payment|cost/.test(value)) return "fees";
-  if (/intake|application deadline|apply now|application open/.test(value)) return "intake";
-  if (/admission|entry requirement|eligibility/.test(value)) return "admission";
-  if (/graduat|ceremony|convocation/.test(value)) return "graduation";
-  if (/scholarship|bursary|loan scheme/.test(value)) return "scholarship";
-  if (/news|event|hiring|job advert|announcement/.test(value)) return "news";
-  if (/career|opportunit|attachment|internship|employment/.test(value)) return "opportunity";
-  if (/programme|program|course|diploma|bachelor|master|certificate/.test(value)) return "programme";
-  if (/contact|telephone|email|location/.test(value)) return "contact";
+export function categoryFor(url, title, text = "") {
+  // Route/title signals take priority. Programme pages often contain a
+  // "Tuition & Fees" section, which must not cause the whole page to be
+  // misclassified as a fees page.
+  const identity = (url + " " + title).toLowerCase();
+  if (/fee|tuition|payment|cost/.test(identity)) return "fees";
+  if (/intake|application deadline|apply now|application open/.test(identity)) return "intake";
+  if (/admission|entry requirement|eligibility/.test(identity)) return "admission";
+  if (/graduat|ceremony|convocation/.test(identity)) return "graduation";
+  if (/scholarship|bursary|loan scheme/.test(identity)) return "scholarship";
+  if (/news|event|hiring|job advert|announcement/.test(identity)) return "news";
+  if (/career|opportunit|attachment|internship|employment/.test(identity)) return "opportunity";
+  if (/programme|program|course|diploma|bachelor|master|certificate/.test(identity)) return "programme";
+  if (/contact|telephone|email|location/.test(identity)) return "contact";
+
+  const body = String(text).slice(0, 1800).toLowerCase();
+  if (/scholarship|bursary|loan scheme/.test(body)) return "scholarship";
+  if (/news|event|hiring|job advert|announcement/.test(body)) return "news";
+  if (/career|opportunit|attachment|internship|employment/.test(body)) return "opportunity";
+  if (/admission|entry requirement|eligibility/.test(body)) return "admission";
+  if (/fee|tuition|payment|cost/.test(body)) return "fees";
   return "about";
 }
 function linksFrom(html, baseUrl, host, basePath) {
