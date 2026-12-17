@@ -28,7 +28,7 @@ test("subsidiary-only response recommends HEC and never implies direct degree or
   assert.match(reply, /Higher Education Certificate \(HEC\)-General/);
   assert.match(reply, /at least five UCE credits/);
   assert.match(reply, /do NOT meet|do not meet|do not meet the normal direct-entry requirement/i);
-  assert.match(reply, /do not tell you that you qualify for direct diploma entry/i);
+  assert.match(reply, /cannot tell you that you qualify for direct diploma entry/i);
   assert.doesNotMatch(reply, /Bachelor of Science in Information Technology|Bachelor of Business Administration/);
 });
 
