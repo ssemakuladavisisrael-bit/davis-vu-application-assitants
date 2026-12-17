@@ -248,7 +248,7 @@ const server = http.createServer(async (req, res) => {
     const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
     const hasALevel = /\b(a[\s-]?level|uace|advanced level|bcm)\b/i.test(allUserText);
     const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
-    const subsidiaryOnly = /subsidiary passes? only|only subsidiary passes?|no principal passes?|without (any )?principal passes?/i.test(allUserText);
+    const subsidiaryOnly = /subsidiary\\s+pas+e?s?\\s+only|only\\s+subsidiary\\s+pas+e?s?|no\\s+principal\\s+pas+e?s?|without (any )?principal\\s+pas+e?s?/i.test(allUserText);
     if (hasALevel && !hasDiploma && subsidiaryOnly) {
       return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true, sources: [
         { title: "Higher Education Certificate (HEC)-General", url: "https://vu.ac.ug/programme/higher-education-certificate-hec-general-heg", sourceType: "official_website" },
