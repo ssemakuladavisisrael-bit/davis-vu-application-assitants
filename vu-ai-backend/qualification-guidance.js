@@ -53,5 +53,5 @@ export function subsidiaryOnlyGuidance({ includeHeb = false } = {}) {
     "",
     "**One question so I can guide you correctly:** Do you have at least five credit passes at UCE/O-Level?"
   );
-  return lines.join("\\n");
+  return lines.join("\n");
 }
