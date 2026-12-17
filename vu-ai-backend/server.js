@@ -181,12 +181,12 @@ function subsidiaryOnlyFallback(messages) {
     "",
     "**What you can join at VU**",
     "1. **Higher Education Certificate (HEC)-General** — VU publishes this as a one-year foundation programme. Its programme page states UACE with at least two subsidiary passes and at least five UCE credits as the direct-entry requirement. It can prepare students for further study, including progression to the Humanities and Social Sciences or Business and Management faculties, subject to the university's progression rules.",
-    "   Official page: https://vu.ac.ug/programme/higher-education-certificate-hec-general"
+    "   Official page: https://vu.ac.ug/programme/higher-education-certificate-hec-general-heg"
   ];
   if (hasBioChemSubs) {
     lines.push(
       "",
-      "2. **Higher Education Certificate in Biological Sciences (HEB)** — this may be another route only if Biology and Chemistry are among your subsidiary passes and you have UCE credits in English, Mathematics, Biology and Chemistry.",
+      "2. **Higher Education Certificate in Biological Sciences (HEB)** — this may be another route only if you have at least two UACE subsidiary passes in Biology and Chemistry, plus UCE credits in English, Mathematics, Biology and Chemistry in the same sitting.",
       "   Official page: https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb"
     );
   }
