@@ -243,6 +243,20 @@ const server = http.createServer(async (req, res) => {
         ).join("\n\n")
       : "\n\nNO MATCHING VERIFIED VU KNOWLEDGE WAS FOUND. Do not claim current VU-specific facts that are not in the conversation. Give general guidance only and clearly say what needs confirmation.";
 
+    // Deterministic guard: explicit subsidiary-only UACE cases must be guided
+    // before Gemini, so a fluent but incorrect model answer cannot override the result.
+    const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
+    const hasALevel = /\b(a[\s-]?level|uace|advanced level|bcm)\b/i.test(allUserText);
+    const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
+    const subsidiaryOnly = /subsidiary passes? only|only subsidiary passes?|no principal passes?|without (any )?principal passes?/i.test(allUserText);
+    if (hasALevel && !hasDiploma && subsidiaryOnly) {
+      return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true, sources: [
+        { title: "Higher Education Certificate (HEC)-General", url: "https://vu.ac.ug/programme/higher-education-certificate-hec-general-heg", sourceType: "official_website" },
+        { title: "Higher Education Certificate in Biological Sciences", url: "https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb", sourceType: "official_website" },
+        { title: "Victoria University Academics and minimum entry requirements", url: "https://vu.ac.ug/academics", sourceType: "official_website" }
+      ] });
+    }
+
     const result = await generateWithFallback({
       apiKey: API_KEY,
       fastModel: config.fastModel,
@@ -259,10 +273,6 @@ const server = http.createServer(async (req, res) => {
     if (!result.ok) {
       const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
       const hasHed = /\bH\s*E\s*D\b/i.test(allUserText) || /\bHEAD\b/i.test(allUserText);
-      const hasALevel = /\b(a[\s-]?level|uace|advanced level|bcm)\b/i.test(allUserText);
-      const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
-      const subsidiaryOnly = /subsidiary passes? only|only subsidiary passes?|no principal passes?|without (any )?principal passes?/i.test(allUserText);
-      if (hasALevel && !hasDiploma && subsidiaryOnly) return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true });
       if (hasHed && hasALevel && !hasDiploma) return send(res, 200, { reply: hedFallback(messages, matches), fallback: true, sources: matches.filter(m => m.source?.type === "official_website").map(m => ({ title: m.title, url: m.source.url })) });
       console.error("Gemini unavailable:", result.reason, result.attempts);
       return send(res, 503, { error: "The AI service is temporarily busy. Please try again shortly, or contact Davis on WhatsApp." });
