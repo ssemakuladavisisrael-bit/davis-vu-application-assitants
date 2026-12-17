@@ -3,6 +3,7 @@ import { config } from "./config.js";
 import { generateWithFallback } from "./gemini-client.js";
 import { createKnowledge } from "./knowledge.js";
 import { syncSources } from "./source-sync.js";
+import { isSubsidiaryOnlyUace, hasBiologyAndChemistrySubsidiaries } from "./qualification-guidance.js";
 
 const PORT = config.port;
 const API_KEY = config.apiKey;
@@ -174,7 +175,7 @@ function hedFallback(messages, matches) {
 
 function subsidiaryOnlyFallback(messages) {
   const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
-  const hasBioChemSubs = /biology/i.test(allUserText) && /chemistry/i.test(allUserText);
+  const hasBioChemSubs = hasBiologyAndChemistrySubsidiaries(allUserText);
   const lines = [
     "Thanks for clarifying. If you obtained **subsidiary passes only and no principal pass** in UACE, I need to be clear about your entry options.",
     "",
@@ -248,7 +249,7 @@ const server = http.createServer(async (req, res) => {
     const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
     const hasALevel = /\b(a[\s-]?level|uace|advanced level|bcm)\b/i.test(allUserText);
     const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
-    const subsidiaryOnly = /subsidiary\s+pas+e?s?\s+only|only\s+subsidiary\s+pas+e?s?|no\s+principal\s+pas+e?s?|without (any )?principal\s+pas+e?s?/i.test(allUserText);
+    const subsidiaryOnly = isSubsidiaryOnlyUace(allUserText);
     if (hasALevel && !hasDiploma && subsidiaryOnly) {
       return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true, sources: [
         { title: "Higher Education Certificate (HEC)-General", url: "https://vu.ac.ug/programme/higher-education-certificate-hec-general-heg", sourceType: "official_website" },
