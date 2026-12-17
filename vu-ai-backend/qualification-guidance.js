@@ -20,7 +20,7 @@ export function hasBiologyAndChemistrySubsidiaries(text = "") {
   const biology = "(?:biology|bio)";
   const chemistry = "(?:chemistry|chem)";
   const joint =
-    new RegExp(biology + "\\s*(?:and|&)\\s*" + chemistry + "\\s*(?:were\\s+)?subsidiar(?:y|ies)").test(value) ||
+    new RegExp(biology + "\\s*(?:and|&)\\s*" + chemistry + "\\s*(?:were\\s+)?(?:my\\s+)?subsidiar(?:y|ies)(?:\\s+pass(?:es)?)?").test(value) ||
     new RegExp("subsidiar(?:y|ies)\\s+(?:in\\s+)?" + biology + "\\s*(?:and|&)\\s*" + chemistry).test(value);
   const separateBio = new RegExp(biology + "\\s*(?:was\\s+)?subsidiar(?:y|ies)").test(value);
   const separateChem = new RegExp(chemistry + "\\s*(?:was\\s+)?subsidiar(?:y|ies)").test(value);
