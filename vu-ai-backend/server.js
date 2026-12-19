@@ -180,6 +180,37 @@ function subsidiaryOnlyFallback(messages) {
   });
 }
 
+function subsidiaryCertificateFollowup(latestQuestion, messages) {
+  const asksHeb = /\\bheb\\b|biological sciences/i.test(latestQuestion);
+  const asksHep = /\\bhep\\b|physical sciences/i.test(latestQuestion);
+  if (!asksHeb && !asksHep) return null;
+
+  const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
+  const hasBioChemSubsidiaries = hasBiologyAndChemistrySubsidiaries(allUserText);
+  const lines = ["Yes. Victoria University lists both **HEB** and **HEP** under Academic Upgrading:"];
+  if (asksHeb) {
+    lines.push(
+      "",
+      "**HEB — Higher Education Certificate in Biological Sciences**",
+      "This is the health/biological-sciences pathway. VU's published direct-entry criteria specify UCE credits in English, Mathematics, Biology and Chemistry, plus at least two UACE subsidiary passes in Biology and Chemistry.",
+      hasBioChemSubsidiaries
+        ? "You mentioned BCM and subsidiary passes, so HEB may be worth checking; we still need to confirm your actual UCE credits and the subjects/grades on your result slip."
+        : "I cannot yet confirm that you meet its subject requirements. We need to check whether you have subsidiary passes in both Biology and Chemistry and the required UCE credits.",
+      "Official page: https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb"
+    );
+  }
+  if (asksHep) {
+    lines.push(
+      "",
+      "**HEP — Higher Education Certificate in Physical Sciences**",
+      "VU's Academic Upgrading catalogue lists this programme under the Faculty of Science and Technology. I have not verified its detailed entry requirements from the programme page, so I won't guess whether your BCM results qualify.",
+      "Official catalogue: https://vu.ac.ug/programmes/academic-upgrading"
+    );
+  }
+  lines.push("", "Do you have credit passes in English, Mathematics, Biology and Chemistry at UCE?");
+  return lines.join("\\n");
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
   cors(res, origin);
@@ -227,7 +258,15 @@ const server = http.createServer(async (req, res) => {
     const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
     const subsidiaryOnly = isSubsidiaryOnlyUace(allUserText);
     if (hasALevel && !hasDiploma && subsidiaryOnly) {
-      return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true, sources: [
+      // Follow-up questions must be answered in context; do not replay the initial
+      // subsidiary-only eligibility response on every subsequent turn.
+      const certificateReply = subsidiaryCertificateFollowup(latestQuestion, messages);
+      if (certificateReply) return send(res, 200, { reply: certificateReply, fallback: true, sources: [
+        { title: "Higher Education Certificate in Biological Sciences (HEB)", url: "https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb", sourceType: "official_website" },
+        { title: "Victoria University Academic Upgrading catalogue (includes HEP)", url: "https://vu.ac.ug/programmes/academic-upgrading", sourceType: "official_website" }
+      ] });
+      const isInitialEligibilityQuestion = /\\b(what can i do|what can i study|which course|am i eligible|do i qualify|what are my options|only subsidiary|subsidiary passes)\\b/i.test(latestQuestion);
+      if (isInitialEligibilityQuestion) return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true, sources: [
         { title: "Higher Education Certificate (HEC)-General", url: "https://vu.ac.ug/programme/higher-education-certificate-hec-general-heg", sourceType: "official_website" },
         { title: "Higher Education Certificate in Biological Sciences", url: "https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb", sourceType: "official_website" },
         { title: "Victoria University Academics and minimum entry requirements", url: "https://vu.ac.ug/academics", sourceType: "official_website" }
