@@ -1,10 +1,32 @@
 import http from "node:http";
+import { config } from "./config.js";
+import { generateWithFallback } from "./gemini-client.js";
+import { createKnowledge } from "./knowledge.js";
+import { syncSources } from "./source-sync.js";
+import { isSubsidiaryOnlyUace, hasBiologyAndChemistrySubsidiaries, subsidiaryOnlyGuidance } from "./qualification-guidance.js";
 
-const PORT = process.env.PORT || 10000;
-const API_KEY = process.env.AI_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-const FAST_MODEL = "gemini-3.5-flash-lite";
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://ssemakuladavisisrael-bit.github.io";
+const PORT = config.port;
+const API_KEY = config.apiKey;
+let knowledge = await createKnowledge(config.knowledgeDir);
+let syncRunning = false;
+let lastWebsiteSync = { status: "not_run" };
+async function refreshWebsiteKnowledge() {
+  if (syncRunning) return;
+  syncRunning = true;
+  try {
+    const report = await syncSources(config.knowledgeDir);
+    knowledge = await createKnowledge(config.knowledgeDir);
+    lastWebsiteSync = { status: "ok", ...report };
+    console.log("Website knowledge refreshed:", JSON.stringify(report));
+  } catch (error) {
+    lastWebsiteSync = { status: "error", checkedAt: new Date().toISOString(), message: error.message };
+    console.warn("Website knowledge sync failed; using cached knowledge:", error.message);
+  } finally {
+    syncRunning = false;
+  }
+}
+setInterval(refreshWebsiteKnowledge, 6 * 60 * 60 * 1000).unref?.();
+const buckets = new Map();
 
 const systemInstruction = `You are VU Student AI, the student-facing marketing and programme guidance assistant on an independently operated Victoria University (Kampala) student recruitment support website managed by Davis Israel.
 
@@ -34,12 +56,29 @@ Your three goals are to ATTRACT, ENGAGE and HELP prospective students take the n
 - For simple questions, answer in 2–5 short sentences. For programme or career guidance, use a structured but compact answer (normally no more than 6 numbered programme options at once). Ask only one useful follow-up question at the end.
 - SPEED: Respond directly; do not narrate internal reasoning or give lengthy background. Prefer the fast model and concise output. Do not sacrifice accuracy or invent programme facts to save time.
 - Do not ask students to share passwords, national ID numbers, or sensitive personal documents in chat.
-- If asked whether you are the official VU admissions office, clearly say no: you are an independent student guidance assistant managed by Davis Israel.`;
+- If asked whether you are the official VU admissions office, clearly say no: you are an independent student guidance assistant managed by Davis Israel.
+\n\nADVANCED RESPONSE QUALITY RULES:
+- Answer the exact question first. Understand ordinary Ugandan student language, spelling mistakes, abbreviations and context.
+- Keep answers organised for a mobile phone: short headings, numbered programme options, short explanations and career bullets. Avoid dense paragraphs.
+- Do not repeat a clarification the student has already answered in the conversation.
+- Separate verified Victoria University facts from general educational guidance. Never present general possibilities as confirmed VU programmes or admission decisions.
+- When verified knowledge is supplied below, use it accurately and include its source label and link in a short Sources line for factual institutional claims. Entries marked general_guidance are educational context, NOT official VU information. Entries from owner_website describe the Davis recruitment website, not official university policy. Only official_website records may be treated as claims published by VU.
+- If verified knowledge is absent, say that current details need confirmation. Do not invent programme availability, entry requirements, fees, dates, scholarships, contacts or news.
+- Promote VU naturally only when relevant to the student's question. Do not force an advertisement into every response.
+- Ask only one useful follow-up question, and only when it helps the student take the next step.
+- For UCE/UACE guidance, ask for the actual subjects and grades needed; never infer principal passes from a combination name alone.
+- CRITICAL: If a student explicitly says they have ONLY UACE subsidiary passes and NO principal passes, say clearly that they do NOT meet the normal direct-entry minimum for a bachelor's degree (2 principal passes). Do NOT recommend or imply direct entry to a bachelor's degree or an ordinary diploma.
+- Give the practical pathway first: Victoria University lists the one-year Higher Education Certificate (HEC)-General as a bridging/foundation programme. Its published entry requirements state UACE with at least two subsidiary passes plus at least five UCE credits. Verify the student's actual UCE credits and that the subsidiaries meet the current requirements before saying they qualify.
+- If the student has subsidiary passes in BOTH Biology and Chemistry and UCE credits in English, Mathematics, Biology and Chemistry, mention VU's Higher Education Certificate in Biological Sciences as a possible health-sciences pathway; its programme page specifies those subject requirements. Do not assume this pathway from the BCM combination alone.
+- A diploma route normally requires at least one UACE principal pass under the current 2026 national minimum regulations; therefore do not recommend direct diploma entry to a student with zero principal passes. If their results do not meet HEC requirements, explain that they may need to improve/retake A-Level subjects or ask VU Admissions about an approved alternative.
+- For students with subsidiary-only results, answer the exact question directly and empathetically. Do not ask which career area they like before explaining their actual qualification pathway.
+- Use concise, structured output. A simple question should normally receive 2–5 short sentences.
+`;
 
-const buckets = new Map();
 function cors(res, origin) {
-  const allowed = origin === ALLOWED_ORIGIN || origin === "http://localhost:3000" || origin === "http://127.0.0.1:5500";
-  res.setHeader("Access-Control-Allow-Origin", allowed ? origin : ALLOWED_ORIGIN);
+  const allowed = config.allowedOrigins.includes(origin);
+  if (allowed) res.setHeader("Access-Control-Allow-Origin", origin);
+  else if (!origin) res.setHeader("Access-Control-Allow-Origin", config.allowedOrigins[0] || "*");
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -50,118 +89,178 @@ function send(res, status, body) {
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let raw = "";
-    req.on("data", chunk => { raw += chunk; if (raw.length > 20000) reject(new Error("Request too large")); });
-    req.on("end", () => { try { resolve(JSON.parse(raw || "{}")); } catch { reject(new Error("Invalid JSON")); } });
+    const chunks = [];
+    let size = 0;
+    req.on("data", chunk => {
+      size += chunk.length;
+      if (size > config.maxBodyBytes) {
+        reject(Object.assign(new Error("Request too large"), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}")); }
+      catch { reject(Object.assign(new Error("Invalid JSON"), { status: 400 })); }
+    });
     req.on("error", reject);
   });
 }
+function limited(ip) {
+  const now = Date.now();
+  const bucket = buckets.get(ip) || { start: now, count: 0 };
+  if (now - bucket.start >= 60000) { bucket.start = now; bucket.count = 0; }
+  bucket.count += 1;
+  buckets.set(ip, bucket);
+  if (buckets.size > 5000) {
+    for (const [key, value] of buckets) if (now - value.start > 120000) buckets.delete(key);
+  }
+  return bucket.count > config.rateLimit;
+}
+function historyContext(messages) {
+  const text = messages.filter(m => m?.role === "user" && typeof m.text === "string").map(m => m.text).join("\n");
+  const hasHed = /\bH\s*E\s*D\b/i.test(text) || /\bHEAD\b/i.test(text);
+  const confirmedALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(text);
+  const confirmedDiploma = /\b(diploma|higher education diploma)\b/i.test(text);
+  if (hasHed && confirmedALevel && !confirmedDiploma) return "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student confirmed A-Level/UACE. Do not ask again whether this is A-Level or diploma. Continue with HED A-Level guidance. HED includes History, an E subject (Economics OR Entrepreneurship), and Divinity; do not assume which E subject.";
+  if (hasHed && confirmedDiploma) return "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student confirmed a diploma-level qualification. Do not ask again whether this is A-Level or diploma.";
+  return "";
+}
+function hedFallback(messages, matches) {
+  const userText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
+  const eSubject = /entrepreneurship|\bent\b/i.test(userText) ? "Entrepreneurship"
+    : /\beconomics\b|\becon\b/i.test(userText) ? "Economics" : null;
+  const officialProgrammes = matches.filter(item =>
+    item.category === "programme" && item.source?.type === "official_website"
+  ).slice(0, 4);
+  const lines = [
+    "Thanks — I have your qualification as UACE HED (History, Divinity and " + (eSubject || "your E subject") + ") with ICT.",
+    "",
+    "**What this means**",
+    "Your combination may be relevant to humanities, business, communication and some technology-related study areas. ICT is useful background, but it does not by itself establish admission eligibility.",
+    "",
+    "**VU programme information**"
+  ];
+  if (officialProgrammes.length) {
+    for (const item of officialProgrammes) {
+      lines.push("- **" + item.title + "** — " + item.source.url);
+      const duration = item.summary.match(/Duration\s*[:\-]?\s*([^\n.]{1,90})/i);
+      if (duration) lines.push("  Duration shown on the page: " + duration[1].trim() + ".");
+    }
+  } else {
+    lines.push("I could not retrieve current official programme pages for a reliable shortlist in this reply. Please use the official programme directory: https://vu.ac.ug/programmes/under-graduate");
+  }
+  lines.push(
+    "",
+    "**Admission, duration and fees**",
+    "I cannot confirm your eligibility without your actual UACE principal passes and grades and your UCE results. I also won't guess programme-specific fees or duration where the official page does not clearly provide them. Check each programme page and the official fee information with VU Admissions.",
+    "",
+    "**Possible career directions**",
+    "- Business and administration",
+    "- Communication and media",
+    "- Public service and community development",
+    "- Technology-supported business and information roles",
+    "",
+    "**Official sources**",
+    "- Undergraduate programmes: https://vu.ac.ug/programmes/under-graduate",
+    "- Academics and minimum entry guidance: https://vu.ac.ug/academics",
+    "- Admissions/contact: https://vu.ac.ug/contact-us",
+    "",
+    "To narrow this down accurately, what were your two UACE principal passes and their grades?"
+  );
+  return lines.join("\n");
+}
+
+
+function subsidiaryOnlyFallback(messages) {
+  const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join(" ");
+  return subsidiaryOnlyGuidance({
+    includeHeb: hasBiologyAndChemistrySubsidiaries(allUserText)
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
   cors(res, origin);
   if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   const path = new URL(req.url, "http://localhost").pathname;
-  if (req.method === "GET" && path === "/healthz") return send(res, 200, { ok: true, service: "vu-student-ai" });
+  if (req.method === "GET" && path === "/healthz") {
+    return send(res, 200, { ok: true, service: "vu-student-ai", knowledge: knowledge.stats(), websiteSync: lastWebsiteSync });
+  }
   if (req.method !== "POST" || path !== "/api/chat") return send(res, 404, { error: "Not found" });
-  if (origin && origin !== ALLOWED_ORIGIN && origin !== "http://localhost:3000" && origin !== "http://127.0.0.1:5500") return send(res, 403, { error: "Origin not allowed" });
+  if (origin && !config.allowedOrigins.includes(origin)) return send(res, 403, { error: "Origin not allowed" });
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || "unknown";
-  const now = Date.now();
-  const bucket = buckets.get(ip) || { start: now, count: 0 };
-  if (now - bucket.start > 60000) { bucket.start = now; bucket.count = 0; }
-  bucket.count++; buckets.set(ip, bucket);
-  if (bucket.count > 15) return send(res, 429, { error: "Please wait a moment before sending another message." });
-  if (!API_KEY) return send(res, 503, { error: "The VU assistant is being configured. Please use the application enquiry form or contact Davis." });
+  if (limited(ip)) return send(res, 429, { error: "Please wait a moment before sending another message." });
+  if (!API_KEY) return send(res, 503, { error: "The VU assistant is being configured. Please use the enquiry form or contact Davis." });
+
   try {
     const body = await readBody(req);
-    const messages = Array.isArray(body.messages) ? body.messages.slice(-8) : [];
-    const contents = messages
+    const rawMessages = Array.isArray(body.messages) ? body.messages.slice(-config.maxMessages) : [];
+    const messages = rawMessages
       .filter(m => m && ["user", "model"].includes(m.role) && typeof m.text === "string")
-      .map(m => ({ role: m.role, parts: [{ text: m.text.slice(0, 4000) }] }));
-    if (!contents.length || contents[contents.length - 1].role !== "user") return send(res, 400, { error: "Please enter a message." });
-    // Carry the student's qualification clarification forward explicitly.
-    // This prevents the model from repeating the same level question when a student
-    // answers briefly with "Alevel", "UACE", or "Diploma".
-    const userText = messages.filter(m => m && m.role === "user" && typeof m.text === "string").map(m => m.text).join("\n");
-    const hasHed = /\bH\s*E\s*D\b/i.test(userText) || /\b(HED|HEAD)\b/i.test(userText);
-    const confirmedALevel = /\b(a[\s-]?level|uace|advanced level)\b/i.test(userText);
-    const confirmedDiploma = /\b(diploma|higher education diploma)\b/i.test(userText);
-    let qualificationContext = "";
-    if (hasHed && confirmedALevel && !confirmedDiploma) {
-      qualificationContext = "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student has confirmed they mean A-Level/UACE, not a diploma. Do NOT ask again whether this is A-Level or diploma. Continue answering their original question about what they can do with their HED A-Level combination and ICT. HED here refers to History, an E subject (Economics OR Entrepreneurship), and Divinity; do not assume which E subject. Ask about Economics versus Entrepreneurship only if it materially changes the next recommendation. Give useful career and further-study directions now, and clearly distinguish general possibilities from verified VU admission eligibility.";
-    } else if (hasHed && confirmedDiploma) {
-      qualificationContext = "\n\nQUALIFICATION CLARIFICATION ALREADY ANSWERED: The student has confirmed a diploma-level qualification. Do NOT ask again whether this is A-Level or diploma. Continue based on the diploma route and ask for the exact award title only if needed.";
-    }
-    const requestBody = {
-      systemInstruction: { parts: [{ text: systemInstruction + qualificationContext }] },
-      contents,
-      generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
-    };
+      .map(m => ({ role: m.role, text: m.text.slice(0, config.maxMessageChars) }));
+    const contents = messages.slice(-(config.historyTurns * 2))
+      .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+    if (!contents.length || contents.at(-1).role !== "user") return send(res, 400, { error: "Please enter a message." });
 
-    // Prioritise the lightweight model for quick student replies. Use the configured
-    // model only as a single fallback when the fast model is unavailable.
-    const models = [...new Set([FAST_MODEL, MODEL])];
-    let result = {};
-    let lastStatus = 0;
-    let succeeded = false;
-    for (const model of models) {
-      // Retry transient provider overload/timeouts once before switching models.
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
-            body: JSON.stringify(requestBody),
-            signal: AbortSignal.timeout(model === FAST_MODEL ? 8000 : 10000)
-          });
-          result = await response.json().catch(() => ({}));
-          if (response.ok) { succeeded = true; break; }
-          lastStatus = response.status;
-          console.error("Gemini API response", model, "attempt", attempt + 1, response.status, result?.error?.status || "unknown");
-          if (![429, 500, 502, 503, 504].includes(response.status)) break;
-        } catch (error) {
-          lastStatus = 0;
-          console.error("Gemini request failed", model, "attempt", attempt + 1, error.name || "Error");
-        }
-        if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 450));
-      }
-      if (succeeded) break;
-      if (![0, 429, 500, 502, 503, 504].includes(lastStatus)) break;
+    const latestQuestion = [...messages].reverse().find(m => m.role === "user")?.text || "";
+    const conversationQuestion = messages.filter(m => m.role === "user").slice(-6).map(m => m.text).join(" ");
+    const isMarketingRequest = /market(ing)?|campaign|recruitment strategy|content plan|promot(e|ion)|enrolment strategy/i.test(conversationQuestion);
+    const normalMatches = knowledge.search(conversationQuestion, { limit: 8 });
+    const marketingMatches = isMarketingRequest
+      ? knowledge.search("marketing campaign recruitment strategy graduation news events intake opportunities programmes", {
+          limit: 12, categories: ["news", "graduation", "opportunity", "intake", "programme", "fees"]
+        })
+      : [];
+    const matches = [...new Map([...normalMatches, ...marketingMatches].map(item => [item.id, item])).values()].slice(0, isMarketingRequest ? 14 : 6);
+    const evidence = matches.length
+      ? "\n\nWEBSITE AND CURATED KNOWLEDGE (use only what is relevant; source type identifies whether it is official VU or the owner-managed recruitment site):\n" + matches.map((item, i) =>
+          `[${i + 1}] ${item.title} | Category: ${item.category} | Status: ${item.freshness} | Last checked: ${item.fetchedAt || item.verifiedAt} | Source type: ${item.source.type} | Source: ${item.source.label}${item.source.url ? " (" + item.source.url + ")" : ""}\n${item.summary}`
+        ).join("\n\n")
+      : "\n\nNO MATCHING VERIFIED VU KNOWLEDGE WAS FOUND. Do not claim current VU-specific facts that are not in the conversation. Give general guidance only and clearly say what needs confirmation.";
+
+    // Deterministic guard: explicit subsidiary-only UACE cases must be guided
+    // before Gemini, so a fluent but incorrect model answer cannot override the result.
+    const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
+    const hasALevel = /\b(a[\s-]?level|uace|advanced level|bcm)\b/i.test(allUserText);
+    const hasDiploma = /\b(diploma|higher education diploma)\b/i.test(allUserText);
+    const subsidiaryOnly = isSubsidiaryOnlyUace(allUserText);
+    if (hasALevel && !hasDiploma && subsidiaryOnly) {
+      return send(res, 200, { reply: subsidiaryOnlyFallback(messages), fallback: true, sources: [
+        { title: "Higher Education Certificate (HEC)-General", url: "https://vu.ac.ug/programme/higher-education-certificate-hec-general-heg", sourceType: "official_website" },
+        { title: "Higher Education Certificate in Biological Sciences", url: "https://vu.ac.ug/programme/higher-education-certificate-in-biological-sciences-heb", sourceType: "official_website" },
+        { title: "Victoria University Academics and minimum entry requirements", url: "https://vu.ac.ug/academics", sourceType: "official_website" }
+      ] });
     }
-    if (!succeeded) {
-      console.error("Gemini models unavailable; last status", lastStatus || "timeout/network");
-      // Keep this common recruitment question useful even during a temporary Gemini outage.
-      if (hasHed && confirmedALevel && !confirmedDiploma) {
-        const fallback = [
-          "Thanks for confirming that you mean A-Level (UACE). HED with ICT gives you a foundation for exploring several study and career directions. In this context, HED includes History, Divinity and an E subject (Economics or Entrepreneurship); ICT may be an additional subject.",
-          "",
-          "**Study areas to explore at Victoria University**",
-          "1. **Law** — explore legal studies, public service and policy-related pathways.",
-          "2. **Business and management** — explore administration, entrepreneurship and business operations.",
-          "3. **Journalism and media** — explore communication, reporting and digital media.",
-          "4. **International relations** — explore diplomacy, governance and international affairs.",
-          "5. **Social work and human resource management** — explore community services, people management and organisational support.",
-          "",
-          "**Possible career directions**",
-          "- Business and administrative roles",
-          "- Communication and digital media",
-          "- Community development and social services",
-          "- Public service and policy support",
-          "- Technology-supported office and information roles",
-          "",
-          "**Admission note:** These are areas to explore, not confirmation that you qualify for a particular programme. Eligibility depends on your exact UACE principal passes and grades, UCE results, and the current VU entry requirements.",
-          "",
-          "Which E subject did you take: Economics or Entrepreneurship?"
-        ].join("\n");
-        return send(res, 200, { reply: fallback, fallback: true });
-      }
-      return send(res, 502, { error: "The AI service is temporarily busy. Please try again in a moment, or contact Davis on WhatsApp." });
+
+    const result = await generateWithFallback({
+      apiKey: API_KEY,
+      fastModel: config.fastModel,
+      primaryModel: config.primaryModel,
+      fastTimeoutMs: config.fastTimeoutMs,
+      primaryTimeoutMs: config.primaryTimeoutMs,
+      totalBudgetMs: config.totalBudgetMs,
+      maxOutputTokens: config.maxOutputTokens,
+      systemInstruction: systemInstruction + historyContext(messages) + evidence,
+      contents,
+      generationConfig: { temperature: 0.25, maxOutputTokens: config.maxOutputTokens }
+    });
+
+    if (!result.ok) {
+      const allUserText = messages.filter(m => m.role === "user").map(m => m.text).join("\n");
+      const hasHed = /\bH\s*E\s*D\b/i.test(allUserText) || /\bHEAD\b/i.test(allUserText);
+      if (hasHed && hasALevel && !hasDiploma) return send(res, 200, { reply: hedFallback(messages, matches), fallback: true, sources: matches.filter(m => m.source?.type === "official_website").map(m => ({ title: m.title, url: m.source.url })) });
+      console.error("Gemini unavailable:", result.reason, result.attempts);
+      return send(res, 503, { error: "The AI service is temporarily busy. Please try again shortly, or contact Davis on WhatsApp." });
     }
-    const answer = result?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-    if (!answer) return send(res, 502, { error: "I couldn't prepare an answer. Please try sending your question again." });
-    return send(res, 200, { reply: answer });
+    return send(res, 200, { reply: result.text, model: result.model, sources: matches.map(m => ({ title: m.title, label: m.source.label, url: m.source.url || null, sourceType: m.source.type, checkedAt: m.fetchedAt || m.verifiedAt })) });
   } catch (error) {
-    console.error("Chat request failed", error.message);
-    return send(res, 400, { error: "I couldn't process that message. Please try again." });
+    console.error("Chat request failed:", error.message);
+    return send(res, error.status || 400, { error: error.status === 413 ? "Your message is too large. Please shorten it and try again." : "I couldn't process that message. Please try again." });
   }
 });
-server.listen(PORT, "0.0.0.0", () => console.log(`VU Student AI listening on ${PORT}`));
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`VU Student AI listening on ${PORT}; cached knowledge records: ${knowledge.stats().total}`);
+  void refreshWebsiteKnowledge();
+});
